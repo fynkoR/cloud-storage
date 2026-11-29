@@ -11,7 +11,12 @@ import ru.fynkor.cloud_storage.exceptions.ResourceNotFoundException;
 import ru.fynkor.cloud_storage.utils.PathParser;
 import ru.fynkor.cloud_storage.utils.Validator;
 
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 @Service
 public class ResourceService {
@@ -56,17 +61,49 @@ public class ResourceService {
     public StreamingResponseBody download(String path) {
         String trimPath = trimAndValidateExisting(path);
 
+        // TODO : доделать , почему то показывает , что ничего нет
+        //System.out.println(minioService.getNestedResources(trimPath));
+
+        if(trimPath.endsWith("/")){
+
+            return outputStream -> {
+                try(ZipOutputStream zipOutputStream = new ZipOutputStream(outputStream)){
+
+                    Map<String, InputStream> mapResource = minioService.downloadDirectory(trimPath);
+
+                    for(Map.Entry<String, InputStream> entry : mapResource.entrySet()){
+                        ZipEntry zipEntry = new ZipEntry(entry.getKey());
+                        zipOutputStream.putNextEntry(zipEntry);
+
+                        byte[] buffer = new byte[BUFFER_SIZE];
+                        int read;
+                        while((read = entry.getValue().read(buffer)) != -1){
+                            zipOutputStream.write(read);
+                        }
+
+                        System.out.println(entry.getKey());
+
+                        zipOutputStream.closeEntry();
+                    }
+
+
+                }
+            };
+
+        }
+
         return outputStream -> {
-            try (InputStream in = minioService.downloadResource(trimPath)) {
+            try (InputStream in = minioService.downloadFile(trimPath)) {
 
                 byte[] buffer = new byte[BUFFER_SIZE];
                 int read;
                 while ((read = in.read(buffer)) != -1) {
                     outputStream.write(buffer, 0, read);
                 }
-
             }
         };
+
+
     }
 
     private String trimAndValidateExisting(String path) {

@@ -6,15 +6,15 @@ import io.minio.errors.ErrorResponseException;
 import io.minio.errors.MinioException;
 import io.minio.messages.Item;
 import lombok.SneakyThrows;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import ru.fynkor.cloud_storage.props.MinioProperties;
 import ru.fynkor.cloud_storage.utils.PathParser;
 
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.io.SequenceInputStream;
+import java.util.*;
 import java.util.stream.StreamSupport;
 
 @Service
@@ -144,12 +144,12 @@ public class MinioService {
                 .build()
         );
 
-        if(listObjects.size() <= 1){
+        if (listObjects.size() <= 1) {
             saveDirectory(parentPath);
         }
     }
 
-    private List<Result<Item>> getListObjects(String parentPath){
+    private List<Result<Item>> getListObjects(String parentPath) {
         Iterable<Result<Item>> listObjects = minioClient.listObjects(ListObjectsArgs
                 .builder()
                 .bucket(minioProperties.getBucket())
@@ -161,13 +161,51 @@ public class MinioService {
     }
 
     @SneakyThrows
-    public InputStream downloadResource(String path){
+    public Map<String, InputStream> downloadDirectory(String path) {
+        String userPath = getPathForUser(path);
+        Map<String, InputStream> mapResources = new HashMap<>();
+
+        List<String> listNestedResources = getNestedResources(userPath);
+        for (String resource : listNestedResources) {
+            mapResources.put(resource, getObject(resource));
+        }
+
+        return mapResources;
+    }
+
+    @SneakyThrows
+    public InputStream downloadFile(String path){
         String userPath = getPathForUser(path);
 
+        return getObject(userPath);
+    }
+
+    @SneakyThrows
+    private List<String> getNestedResources(String path) {
+        List<String> listNestedResources = new ArrayList<>();
+
+        Iterable<Result<Item>> listResultItems = minioClient.listObjects(ListObjectsArgs
+                .builder()
+                .bucket(minioProperties.getBucket())
+                .prefix(path)
+                .recursive(true)
+                .build()
+        );
+
+        for (Result<Item> item : listResultItems) {
+            String objectName = item.get().objectName();
+            listNestedResources.add(objectName);
+        }
+
+        return listNestedResources;
+    }
+
+    @SneakyThrows
+    private InputStream getObject(String path) {
         return minioClient.getObject(GetObjectArgs
                 .builder()
                 .bucket(minioProperties.getBucket())
-                .object(userPath)
+                .object(path)
                 .build()
         );
     }

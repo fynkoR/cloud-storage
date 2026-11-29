@@ -18,6 +18,10 @@ public final class PathParser {
         return getPath.replace("\\", "/");
     }
 
+    public static String getZipNameDirectory(String path){
+        return getNameResource(path) + ".zip";
+    }
+
     public static String getNameResource(String path){
         Path getPath = Paths.get(path);
         return getPath.getFileName().toString();

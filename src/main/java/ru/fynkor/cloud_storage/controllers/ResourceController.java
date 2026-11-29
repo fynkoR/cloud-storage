@@ -70,7 +70,7 @@ public class ResourceController {
         HttpHeaders headers = new HttpHeaders();
         headers.add(
                 HttpHeaders.CONTENT_DISPOSITION,
-                "attachment; filename=" + PathParser.getNameResource(path)
+                "attachment; filename=" + (path.endsWith("/") ? PathParser.getZipNameDirectory(path) : PathParser.getNameResource(path))
         );
 
         return ResponseEntity
