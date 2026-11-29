@@ -26,4 +26,10 @@ public final class PathParser {
         Path getPath = Paths.get(path);
         return getPath.getFileName().toString();
     }
+
+    public static String getPathStartWithNameDirectory(String path, String nameDirectory){
+        int indexOfNameDirectory = path.indexOf(nameDirectory);
+        int indexAfterNameDirectoryAndSlash = indexOfNameDirectory + nameDirectory.length() + 1;
+        return path.substring(indexAfterNameDirectoryAndSlash);
+    }
 }

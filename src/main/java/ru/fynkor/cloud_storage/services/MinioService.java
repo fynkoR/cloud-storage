@@ -163,12 +163,19 @@ public class MinioService {
     @SneakyThrows
     public Map<String, InputStream> downloadDirectory(String path) {
         String userPath = getPathForUser(path);
+        String nameDirectory = PathParser.getNameResource(userPath);
+
         Map<String, InputStream> mapResources = new HashMap<>();
 
         List<String> listNestedResources = getNestedResources(userPath);
-        for (String resource : listNestedResources) {
-            mapResources.put(resource, getObject(resource));
+        for (String pathToResource : listNestedResources) {
+            if(!pathToResource.equals(userPath)){
+                String normalizePathToResource = PathParser.getPathStartWithNameDirectory(pathToResource, nameDirectory);
+                mapResources.put(normalizePathToResource, getObject(pathToResource));
+            }
         }
+
+        System.out.println(mapResources.size());
 
         return mapResources;
     }

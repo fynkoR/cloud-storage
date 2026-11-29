@@ -81,12 +81,8 @@ public class ResourceService {
                             zipOutputStream.write(read);
                         }
 
-                        System.out.println(entry.getKey());
-
                         zipOutputStream.closeEntry();
                     }
-
-
                 }
             };
 
