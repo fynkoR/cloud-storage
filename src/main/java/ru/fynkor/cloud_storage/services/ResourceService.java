@@ -17,6 +17,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -143,6 +144,16 @@ public class ResourceService {
                 sizeMovedResource,
                 ResourceType.FILE
         );
+    }
+
+    public List<ResourceResponse> search(String query){
+        String queryTrim = trimAndValidate(query);
+
+        List<String> list = minioService.searchForQuery(queryTrim);
+
+        System.out.println(list);
+
+        return null;
     }
 
     private String trimAndValidate(String path) {
