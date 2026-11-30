@@ -133,20 +133,35 @@ public class MinioService {
     @SneakyThrows
     public void deleteResource(String path) {
         String userPath = getPathForUser(path);
+
+        // TODO: необходимо добавить , чтобы можно было удалять папку с ее содержимым
+
+        if(userPath.endsWith("/")){
+            List<String> listNestedResources = getNestedResources(userPath);
+            for(String resourcePath : listNestedResources){
+                remove(resourcePath);
+            }
+        }
+
         String parentPath = PathParser.getPathToResource(path);
 
         List<Result<Item>> listObjects = getListObjects(parentPath);
 
-        minioClient.removeObject(RemoveObjectArgs
-                .builder()
-                .bucket(minioProperties.getBucket())
-                .object(userPath)
-                .build()
-        );
+        remove(userPath);
 
         if (listObjects.size() <= 1) {
             saveDirectory(parentPath);
         }
+    }
+
+    @SneakyThrows
+    private void remove(String path){
+        minioClient.removeObject(RemoveObjectArgs
+                .builder()
+                .bucket(minioProperties.getBucket())
+                .object(path)
+                .build()
+        );
     }
 
     private List<Result<Item>> getListObjects(String parentPath) {
