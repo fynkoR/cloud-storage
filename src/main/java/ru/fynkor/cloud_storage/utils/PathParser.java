@@ -32,9 +32,4 @@ public final class PathParser {
         int indexAfterNameDirectoryAndSlash = indexOfNameDirectory + nameDirectory.length() + 1;
         return path.substring(indexAfterNameDirectoryAndSlash);
     }
-
-    /*public static String getPathResourcesWhichInDirectory(String path){
-        int indexOfNameDirectory = path.indexOf(getNameResource(path));
-        return path.substring(indexOfNameDirectory);
-    }*/
 }

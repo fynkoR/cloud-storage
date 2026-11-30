@@ -174,6 +174,17 @@ public class GlobalHandlerException {
                 .body(errorResponse);
     }
 
+    @ExceptionHandler(ResourceYetExistsException.class)
+    public ResponseEntity<ErrorResponse> handleResourceYetExistsException(ResourceYetExistsException exception){
+        String errorMessage = exception.getMessage();
+
+        ErrorResponse errorResponse = new ErrorResponse(errorMessage);
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(errorResponse);
+    }
+
     @ExceptionHandler(MinioException.class)
     public ResponseEntity<ErrorResponse> handleMinioException(MinioException exception){
         String errorMessage = exception.getMessage();
