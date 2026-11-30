@@ -169,19 +169,17 @@ public class MinioService {
 
         List<String> listNestedResources = getNestedResources(userPath);
         for (String pathToResource : listNestedResources) {
-            if(!pathToResource.equals(userPath)){
+            if (!pathToResource.equals(userPath)) {
                 String normalizePathToResource = PathParser.getPathStartWithNameDirectory(pathToResource, nameDirectory);
                 mapResources.put(normalizePathToResource, getObject(pathToResource));
             }
         }
 
-        System.out.println(mapResources.size());
-
         return mapResources;
     }
 
     @SneakyThrows
-    public InputStream downloadFile(String path){
+    public InputStream downloadFile(String path) {
         String userPath = getPathForUser(path);
 
         return getObject(userPath);
@@ -213,6 +211,39 @@ public class MinioService {
                 .builder()
                 .bucket(minioProperties.getBucket())
                 .object(path)
+                .build()
+        );
+    }
+
+    public void moveResource(String from, String to) {
+        String fromUserPath = getPathForUser(from);
+        String toUserPath = getPathForUser(to);
+
+        if(fromUserPath.endsWith("/")){
+            List<String> listNestedResources = getNestedResources(fromUserPath);
+            for(String resource : listNestedResources){
+                //copyObject(resource);
+                deleteResource(resource);
+            }
+        }else{
+            copyObject(fromUserPath, toUserPath);
+            deleteResource(from);
+        }
+    }
+
+    @SneakyThrows
+    private void copyObject(String from, String to) {
+        SourceObject sourceObject = SourceObject
+                .builder()
+                .bucket(minioProperties.getBucket())
+                .object(from)
+                .build();
+
+        minioClient.copyObject(CopyObjectArgs
+                .builder()
+                .bucket(minioProperties.getBucket())
+                .object(to)
+                .source(sourceObject)
                 .build()
         );
     }

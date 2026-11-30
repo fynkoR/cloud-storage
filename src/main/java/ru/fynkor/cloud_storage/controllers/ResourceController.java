@@ -42,7 +42,7 @@ public class ResourceController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ResourceResponse> getInfo(
             @RequestParam(defaultValue = "") String path
-    ){
+    ) {
         ResourceResponse resourceResponse = resourceService.getInfo(path);
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -53,18 +53,20 @@ public class ResourceController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Void> delete(
             @RequestParam String path
-    ){
+    ) {
         resourceService.delete(path);
         return ResponseEntity
                 .noContent()
                 .build();
     }
 
+    // TODO: необходимо добавить возможность удаления папки и с ее содержимом
+
     @GetMapping("/download")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<StreamingResponseBody> download(
             @RequestParam String path
-    ){
+    ) {
         StreamingResponseBody stream = resourceService.download(path);
 
         HttpHeaders headers = new HttpHeaders();
@@ -78,6 +80,19 @@ public class ResourceController {
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .headers(headers)
                 .body(stream);
+    }
+
+    @PostMapping("/move")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ResourceResponse> move(
+            @RequestParam String from,
+            @RequestParam String to
+    ) {
+        ResourceResponse resourceResponse = resourceService.move(from, to);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(resourceResponse);
     }
 }
 
