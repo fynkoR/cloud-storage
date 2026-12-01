@@ -32,4 +32,9 @@ public final class PathParser {
         int indexAfterNameDirectoryAndSlash = indexOfNameDirectory + nameDirectory.length() + 1;
         return path.substring(indexAfterNameDirectoryAndSlash);
     }
+
+    public static String getPathWithoutPrefixUser(String path){
+        int indexOfPrefixUser = path.indexOf('/');
+        return path.substring(indexOfPrefixUser + 1);
+    }
 }

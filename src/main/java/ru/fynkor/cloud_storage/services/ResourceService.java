@@ -17,6 +17,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipEntry;
@@ -119,7 +120,7 @@ public class ResourceService {
         }
 
         String toTrim = trimAndValidate(to);
-        if(minioService.isResourceExists(toTrim)){
+        if (minioService.isResourceExists(toTrim)) {
             throw new ResourceYetExistsException(toTrim);
         }
 
@@ -129,7 +130,7 @@ public class ResourceService {
         String pathToMovedResource = PathParser.getPathToResource(toTrim);
         String nameMovedResource = PathParser.getNameResource(toTrim);
 
-        if(from.endsWith("/")){
+        if (from.endsWith("/")) {
             return new DirectoryResponse(
                     pathToMovedResource,
                     nameMovedResource,
@@ -146,14 +147,45 @@ public class ResourceService {
         );
     }
 
-    public List<ResourceResponse> search(String query){
+
+    // TODO: доделать метод в minio service
+
+    public List<ResourceResponse> search(String query) {
         String queryTrim = trimAndValidate(query);
 
-        List<String> list = minioService.searchForQuery(queryTrim);
+        List<String> listPaths = minioService.searchForQuery(queryTrim);
 
-        System.out.println(list);
+        List<ResourceResponse> resourceResponseList = new ArrayList<>();
 
-        return null;
+        for (String path : listPaths) {
+            String pathToResource = PathParser.getPathToResource(path);
+            String resourceName = PathParser.getNameResource(path);
+
+            if (path.endsWith("/")) {
+                DirectoryResponse directoryResponse = new DirectoryResponse(
+                        pathToResource,
+                        resourceName,
+                        ResourceType.DIRECTORY
+                );
+
+                resourceResponseList.add(directoryResponse);
+            } else {
+                System.out.println(path);
+
+                Long size = minioService.getSizeFile(path);
+
+                FileResponse fileResponse = new FileResponse(
+                        pathToResource,
+                        resourceName,
+                        size,
+                        ResourceType.FILE
+                );
+
+                resourceResponseList.add(fileResponse);
+            }
+        }
+
+        return resourceResponseList;
     }
 
     private String trimAndValidate(String path) {
