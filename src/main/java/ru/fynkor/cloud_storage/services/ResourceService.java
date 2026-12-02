@@ -147,9 +147,6 @@ public class ResourceService {
         );
     }
 
-
-    // TODO: доделать метод в minio service
-
     public List<ResourceResponse> search(String query) {
         String queryTrim = trimAndValidate(query);
 
@@ -170,8 +167,6 @@ public class ResourceService {
 
                 resourceResponseList.add(directoryResponse);
             } else {
-                System.out.println(path);
-
                 Long size = minioService.getSizeFile(path);
 
                 FileResponse fileResponse = new FileResponse(

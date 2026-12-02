@@ -63,8 +63,6 @@ public class ResourceController {
                 .build();
     }
 
-    // TODO: необходимо добавить возможность удаления папки и с ее содержимом
-
     @GetMapping("/download")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<StreamingResponseBody> download(

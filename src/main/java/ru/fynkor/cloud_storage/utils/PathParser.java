@@ -37,4 +37,14 @@ public final class PathParser {
         int indexOfPrefixUser = path.indexOf('/');
         return path.substring(indexOfPrefixUser + 1);
     }
+
+    public static String getDirectoryPathByName(String path, String nameDirectory){
+        int indexOfNameDirectory = path.indexOf(nameDirectory);
+        return path.substring(0, indexOfNameDirectory + nameDirectory.length() + 1);
+    }
+
+    public static String getNameDirectory(String path){
+        String pathToDirectory = getPathToResource(path);
+        return getNameResource(pathToDirectory);
+    }
 }

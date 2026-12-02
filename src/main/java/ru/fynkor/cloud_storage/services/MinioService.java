@@ -80,8 +80,6 @@ public class MinioService {
         }
     }
 
-    // TODO: что-то решить на счет того , что папка становится невидимой
-    //  то есть при создании папки , все окей и она видна , а вот при создании файла с путем , в котором есть новая папка - нет
     @SneakyThrows
     public void saveFile(MultipartFile file, String path) {
         String userPath = getPathForUser(path);
@@ -274,17 +272,24 @@ public class MinioService {
                 .build()
         );
 
-        List<String> listResourcesForQuery = new ArrayList<>();
+        Set<String> listResourcesForQuery = new HashSet<>();
 
         for (Result<Item> item : results) {
             String path = item.get().objectName();
-            if (PathParser.getNameResource(path).contains(query)) {
+            if (PathParser.getNameResource(path.toLowerCase()).contains(query.toLowerCase())) {
                 String pathWithoutPrefixUser = PathParser.getPathWithoutPrefixUser(path);
                 listResourcesForQuery.add(pathWithoutPrefixUser);
             }
+            if(PathParser.getNameDirectory(path.toLowerCase()).contains(query.toLowerCase())){
+                String pathToDirectory = PathParser.getPathToResource(path);
+                System.out.println(pathToDirectory);
+                String pathToDirectoryWithoutPrefixUser = PathParser.getPathWithoutPrefixUser(pathToDirectory);
+
+                listResourcesForQuery.add(pathToDirectoryWithoutPrefixUser);
+            }
         }
 
-        return listResourcesForQuery;
+        return listResourcesForQuery.stream().toList();
     }
 
     private String getPathForUser(String path) {
