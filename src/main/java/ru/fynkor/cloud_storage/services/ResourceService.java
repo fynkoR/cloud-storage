@@ -2,14 +2,13 @@ package ru.fynkor.cloud_storage.services;
 
 import lombok.SneakyThrows;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import ru.fynkor.cloud_storage.dto.DirectoryResponse;
 import ru.fynkor.cloud_storage.dto.FileResponse;
 import ru.fynkor.cloud_storage.dto.ResourceResponse;
 import ru.fynkor.cloud_storage.enums.ResourceType;
-import ru.fynkor.cloud_storage.exceptions.PathException;
-import ru.fynkor.cloud_storage.exceptions.ResourceNotFoundException;
-import ru.fynkor.cloud_storage.exceptions.ResourceYetExistsException;
+import ru.fynkor.cloud_storage.exceptions.*;
 import ru.fynkor.cloud_storage.utils.PathParser;
 import ru.fynkor.cloud_storage.utils.Validator;
 
@@ -151,6 +150,9 @@ public class ResourceService {
         String queryTrim = trimAndValidate(query);
 
         List<String> listPaths = minioService.searchForQuery(queryTrim);
+        if(listPaths.isEmpty()){
+            return null;
+        }
 
         List<ResourceResponse> resourceResponseList = new ArrayList<>();
 
@@ -182,6 +184,41 @@ public class ResourceService {
 
         return resourceResponseList;
     }
+
+    public ResourceResponse upload(String path, MultipartFile file) {
+        try {
+            minioService.createBucket();
+        } catch (Exception e) {
+            throw new UploadException("File upload failed: " + e.getMessage());
+        }
+        if (file.isEmpty() || file.getOriginalFilename() == null) {
+            throw new UploadException("File is empty. File name must have name");
+        }
+        String errors = "";
+        if(!path.isEmpty()){
+            errors = Validator.validatePathToDirectory(path);
+        }
+        if(!errors.isEmpty()){
+            throw new PathException(errors);
+        }
+
+        String pathWithFilename = path + file.getOriginalFilename();
+
+        if(minioService.isResourceExists(pathWithFilename)){
+            throw new FileYetExistsException("File yet exists: " + file.getOriginalFilename());
+        }
+
+        minioService.saveFile(file, path);
+
+        return new FileResponse(
+                path.isEmpty() ? "/" : path,
+                file.getOriginalFilename(),
+                file.getSize(),
+                ResourceType.FILE
+        );
+    }
+
+    // TODO : подумать на счет того , чтобы вынести данный метод в какой нибудь класс
 
     private String trimAndValidate(String path) {
         String errors = Validator.validatePath(path);

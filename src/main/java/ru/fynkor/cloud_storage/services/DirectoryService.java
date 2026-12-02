@@ -3,6 +3,7 @@ package ru.fynkor.cloud_storage.services;
 import io.minio.*;
 import org.springframework.stereotype.Service;
 import ru.fynkor.cloud_storage.dto.DirectoryResponse;
+import ru.fynkor.cloud_storage.dto.FileResponse;
 import ru.fynkor.cloud_storage.dto.ResourceResponse;
 import ru.fynkor.cloud_storage.enums.ResourceType;
 import ru.fynkor.cloud_storage.exceptions.CreateDirectoryException;
@@ -14,6 +15,8 @@ import ru.fynkor.cloud_storage.utils.Validator;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class DirectoryService {
@@ -24,28 +27,23 @@ public class DirectoryService {
         this.minioService = minioService;
     }
 
-    public ResourceResponse create(String path){
-        try{
+    public ResourceResponse create(String path) {
+        try {
             minioService.createBucket();
-        }catch (Exception e){
+        } catch (Exception e) {
             throw new CreateDirectoryException("Create directory failed: " + e.getMessage());
         }
 
-        String errors = Validator.validatePathToDirectory(path);
+        String trimPath = trimAndValidate(path);
 
-        if(!errors.isEmpty()){
-            throw new PathException(errors);
-        }
-
-        String trimPath = path.trim();
         String pathToDirectory = PathParser.getPathToResource(trimPath);
         String nameDirectory = PathParser.getNameResource(trimPath);
 
-        if(!minioService.isParentFolderExists(pathToDirectory)){
+        if (!minioService.isParentFolderExists(pathToDirectory)) {
             throw new ParentFolderNotExistsException(pathToDirectory);
         }
 
-        if(minioService.isResourceExists(trimPath)){
+        if (minioService.isResourceExists(trimPath)) {
             throw new FolderYetExistsException(nameDirectory);
         }
 
@@ -56,5 +54,56 @@ public class DirectoryService {
                 nameDirectory,
                 ResourceType.DIRECTORY
         );
+    }
+
+    public List<ResourceResponse> getInfo(String path) {
+        String trimPath = trimAndValidate(path);
+
+        // TODO: мб данный код вынести , т.к. он есть и в resource service
+
+        List<String> listPaths = minioService.getPathsResourcesInDirectory(trimPath);
+        if (listPaths.isEmpty()) {
+            return null;
+        }
+
+        List<ResourceResponse> resourceResponseList = new ArrayList<>();
+
+        for (String pathResource : listPaths) {
+            String pathToResource = PathParser.getPathToResource(pathResource);
+            String nameResource = PathParser.getNameResource(pathResource);
+
+            if (pathResource.endsWith("/")) {
+                DirectoryResponse directoryResponse = new DirectoryResponse(
+                        pathToResource,
+                        nameResource,
+                        ResourceType.DIRECTORY
+                );
+
+                resourceResponseList.add(directoryResponse);
+            } else {
+                Long size = minioService.getSizeFile(pathResource);
+
+                FileResponse fileResponse = new FileResponse(
+                        pathToResource,
+                        nameResource,
+                        size,
+                        ResourceType.FILE
+                );
+
+                resourceResponseList.add(fileResponse);
+            }
+        }
+        return resourceResponseList;
+    }
+
+    // TODO : подумать на счет того , чтобы вынести данный метод в какой нибудь класс
+
+    private String trimAndValidate(String path) {
+        String errors = Validator.validatePathToDirectory(path);
+        if (!errors.isEmpty()) {
+            throw new PathException(errors);
+        }
+
+        return path.trim();
     }
 }

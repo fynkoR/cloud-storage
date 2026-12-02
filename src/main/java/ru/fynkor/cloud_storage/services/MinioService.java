@@ -282,7 +282,6 @@ public class MinioService {
             }
             if(PathParser.getNameDirectory(path.toLowerCase()).contains(query.toLowerCase())){
                 String pathToDirectory = PathParser.getPathToResource(path);
-                System.out.println(pathToDirectory);
                 String pathToDirectoryWithoutPrefixUser = PathParser.getPathWithoutPrefixUser(pathToDirectory);
 
                 listResourcesForQuery.add(pathToDirectoryWithoutPrefixUser);
@@ -290,6 +289,21 @@ public class MinioService {
         }
 
         return listResourcesForQuery.stream().toList();
+    }
+
+    public List<String> getPathsResourcesInDirectory(String path){;
+
+        String userPath = getPathForUser(path);
+
+        List<String> nestedResources = getNestedResources(userPath);
+        List<String> pathsResourcesInDirectory = new ArrayList<>();
+
+        for(String resourcePath : nestedResources){
+            String pathWithoutPrefixUser = PathParser.getPathWithoutPrefixUser(resourcePath);
+            pathsResourcesInDirectory.add(pathWithoutPrefixUser);
+        }
+
+        return pathsResourcesInDirectory;
     }
 
     private String getPathForUser(String path) {

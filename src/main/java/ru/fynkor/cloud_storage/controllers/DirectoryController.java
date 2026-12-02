@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import ru.fynkor.cloud_storage.dto.ResourceResponse;
 import ru.fynkor.cloud_storage.services.DirectoryService;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/directory")
 @EnableMethodSecurity
@@ -27,5 +29,17 @@ public class DirectoryController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(resourceResponse);
+    }
+
+    @GetMapping()
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<ResourceResponse>> getInfo(
+            @RequestParam String path
+    ){
+        List<ResourceResponse> resourceResponseList = directoryService.getInfo(path);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(resourceResponseList);
     }
 }
