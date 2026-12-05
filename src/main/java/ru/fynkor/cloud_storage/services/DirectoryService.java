@@ -56,15 +56,16 @@ public class DirectoryService {
         );
     }
 
+    // TODO: чекнуть почему так странно возвращает папки , файлы и т.д.
+
     public List<ResourceResponse> getInfo(String path) {
         String trimPath = trimAndValidate(path);
-
-        // TODO: мб данный код вынести , т.к. он есть и в resource service
-
         List<String> listPaths = minioService.getPathsResourcesInDirectory(trimPath);
         if (listPaths.isEmpty()) {
             return null;
         }
+
+        System.out.println("Paths: " + listPaths);
 
         List<ResourceResponse> resourceResponseList = new ArrayList<>();
 
@@ -99,6 +100,10 @@ public class DirectoryService {
     // TODO : подумать на счет того , чтобы вынести данный метод в какой нибудь класс
 
     private String trimAndValidate(String path) {
+        if(path.isEmpty()){
+            System.out.println("Вернул null");
+            return "";
+        }
         String errors = Validator.validatePathToDirectory(path);
         if (!errors.isEmpty()) {
             throw new PathException(errors);
