@@ -150,6 +150,7 @@ public class ResourceService {
         String queryTrim = trimAndValidate(query);
 
         List<String> listPaths = minioService.searchForQuery(queryTrim);
+
         if(listPaths.isEmpty()){
             return null;
         }

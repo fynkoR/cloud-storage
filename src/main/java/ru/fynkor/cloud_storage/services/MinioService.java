@@ -241,7 +241,7 @@ public class MinioService {
             deleteResource(from);
         } else {
             copyObject(fromUserPath, toUserPath);
-            deleteResource(fromUserPath);
+            deleteResource(from);
         }
     }
 
@@ -264,10 +264,12 @@ public class MinioService {
 
     @SneakyThrows
     public List<String> searchForQuery(String query) {
+        String pathForUser = getPathForUser("");
+
         Iterable<Result<Item>> results = minioClient.listObjects(ListObjectsArgs
                 .builder()
                 .bucket(minioProperties.getBucket())
-                .prefix(getPathForUser(""))
+                .prefix(pathForUser)
                 .recursive(true)
                 .build()
         );
@@ -276,8 +278,14 @@ public class MinioService {
 
         for (Result<Item> item : results) {
             String path = item.get().objectName();
+
+            if(path.equals(pathForUser)){
+                continue;
+            }
+
             if (PathParser.getNameResource(path.toLowerCase()).contains(query.toLowerCase())) {
                 String pathWithoutPrefixUser = PathParser.getPathWithoutPrefixUser(path);
+
                 listResourcesForQuery.add(pathWithoutPrefixUser);
             }
             if(PathParser.getNameDirectory(path.toLowerCase()).contains(query.toLowerCase())){
@@ -292,13 +300,17 @@ public class MinioService {
     }
 
     public List<String> getPathsResourcesInDirectory(String path){;
-
         String userPath = getPathForUser(path);
 
         List<String> nestedResources = getNestedResources(userPath);
         List<String> pathsResourcesInDirectory = new ArrayList<>();
 
         for(String resourcePath : nestedResources){
+
+            if(resourcePath.equals(userPath)){
+                continue;
+            }
+
             String pathWithoutPrefixUser = PathParser.getPathWithoutPrefixUser(resourcePath);
             pathsResourcesInDirectory.add(pathWithoutPrefixUser);
         }
