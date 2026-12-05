@@ -24,6 +24,15 @@ services:
     volumes:
       - minio-data:/data
     command: server /data --console-address ":9001"
+
+  nginx:
+    image: frontend_cloud
+    container_name: frontend_cloud
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+
 volumes:
   postgres_data:
   minio-data:
