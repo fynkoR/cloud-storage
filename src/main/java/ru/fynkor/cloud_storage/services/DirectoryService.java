@@ -61,6 +61,11 @@ public class DirectoryService {
     public List<ResourceResponse> getInfo(String path) {
         String trimPath = trimAndValidate(path);
         List<String> listPaths = minioService.getPathsResourcesInDirectory(trimPath);
+
+        System.out.println("Paths: ");
+
+        System.out.println(listPaths);
+
         if (listPaths.isEmpty()) {
             return null;
         }

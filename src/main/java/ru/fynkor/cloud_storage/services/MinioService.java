@@ -279,7 +279,7 @@ public class MinioService {
         for (Result<Item> item : results) {
             String path = item.get().objectName();
 
-            if(path.equals(pathForUser)){
+            if (path.equals(pathForUser)) {
                 continue;
             }
 
@@ -288,7 +288,7 @@ public class MinioService {
 
                 listResourcesForQuery.add(pathWithoutPrefixUser);
             }
-            if(PathParser.getNameDirectory(path.toLowerCase()).contains(query.toLowerCase())){
+            if (PathParser.getNameDirectory(path.toLowerCase()).contains(query.toLowerCase())) {
                 String pathToDirectory = PathParser.getPathToResource(path);
                 String pathToDirectoryWithoutPrefixUser = PathParser.getPathWithoutPrefixUser(pathToDirectory);
 
@@ -299,23 +299,40 @@ public class MinioService {
         return listResourcesForQuery.stream().toList();
     }
 
-    public List<String> getPathsResourcesInDirectory(String path){;
+    public List<String> getPathsResourcesInDirectory(String path) {
         String userPath = getPathForUser(path);
 
-        List<String> nestedResources = getNestedResources(userPath);
+        List<String> nestedResources = getListObjectsInDirectory(userPath);
         List<String> pathsResourcesInDirectory = new ArrayList<>();
 
-        for(String resourcePath : nestedResources){
-
+        for (String resourcePath : nestedResources) {
             if(resourcePath.equals(userPath)){
                 continue;
             }
-
             String pathWithoutPrefixUser = PathParser.getPathWithoutPrefixUser(resourcePath);
             pathsResourcesInDirectory.add(pathWithoutPrefixUser);
         }
 
         return pathsResourcesInDirectory;
+    }
+
+    @SneakyThrows
+    private List<String> getListObjectsInDirectory(String path) {
+        Iterable<Result<Item>> results = minioClient.listObjects(ListObjectsArgs
+                .builder()
+                .bucket(minioProperties.getBucket())
+                .prefix(path)
+                .build()
+        );
+
+        List<String> paths = new ArrayList<>();
+
+        for(Result<Item> result : results){
+            String objectName = result.get().objectName();
+            paths.add(objectName);
+        }
+
+        return paths;
     }
 
     private String getPathForUser(String path) {
