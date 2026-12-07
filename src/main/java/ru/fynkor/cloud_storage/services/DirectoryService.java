@@ -16,6 +16,7 @@ import ru.fynkor.cloud_storage.utils.Validator;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -56,21 +57,13 @@ public class DirectoryService {
         );
     }
 
-    // TODO: чекнуть почему так странно возвращает папки , файлы и т.д.
-
     public List<ResourceResponse> getInfo(String path) {
         String trimPath = trimAndValidate(path);
         List<String> listPaths = minioService.getPathsResourcesInDirectory(trimPath);
 
-        System.out.println("Paths: ");
-
-        System.out.println(listPaths);
-
         if (listPaths.isEmpty()) {
-            return null;
+            return Collections.emptyList();
         }
-
-        System.out.println("Paths: " + listPaths);
 
         List<ResourceResponse> resourceResponseList = new ArrayList<>();
 
