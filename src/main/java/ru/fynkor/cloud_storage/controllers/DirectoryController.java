@@ -36,7 +36,6 @@ public class DirectoryController {
     public ResponseEntity<List<ResourceResponse>> getInfo(
             @RequestParam String path
     ){
-
         List<ResourceResponse> resourceResponseList = directoryService.getInfo(path);
 
         return ResponseEntity

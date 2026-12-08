@@ -42,4 +42,8 @@ public final class PathParser {
         String pathToDirectory = getPathToResource(path);
         return getNameResource(pathToDirectory);
     }
+
+    public static String getNewPathRelativeRenamed(String fromPath, String toPath, String resourcePath){
+        return toPath + resourcePath.replace(fromPath, "");
+    }
 }

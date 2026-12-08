@@ -219,9 +219,10 @@ public class ResourceService {
         );
     }
 
-    // TODO : подумать на счет того , чтобы вынести данный метод в какой нибудь класс
-
     private String trimAndValidate(String path) {
+        if(path.startsWith("/")){
+            path = path.substring(1);
+        }
         String errors = Validator.validatePath(path);
         if (!errors.isEmpty()) {
             throw new PathException(errors);

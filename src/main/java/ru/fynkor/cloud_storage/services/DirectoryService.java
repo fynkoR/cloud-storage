@@ -99,7 +99,6 @@ public class DirectoryService {
 
     private String trimAndValidate(String path) {
         if(path.isEmpty()){
-            System.out.println("Вернул null");
             return "";
         }
         String errors = Validator.validatePathToDirectory(path);
