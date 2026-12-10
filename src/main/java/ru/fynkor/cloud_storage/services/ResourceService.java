@@ -186,40 +186,58 @@ public class ResourceService {
         return resourceResponseList;
     }
 
-    public ResourceResponse upload(String path, MultipartFile file) {
+    public ResourceResponse upload(String path, List<MultipartFile> files) {
         try {
             minioService.createBucket();
         } catch (Exception e) {
             throw new UploadException("File upload failed: " + e.getMessage());
         }
-        if (file.isEmpty() || file.getOriginalFilename() == null) {
+        if (files.isEmpty()) {
             throw new UploadException("File is empty. File name must have name");
         }
-        String errors = "";
-        if(!path.isEmpty()){
-            errors = Validator.validatePathToDirectory(path);
+
+        String trimPath = trimAndValidate(path);
+
+        if(files.size() == 1){
+            MultipartFile file = files.get(0);
+            String pathWithFilename = trimPath + file.getOriginalFilename();
+
+            if(minioService.isResourceExists(pathWithFilename)){
+                throw new FileYetExistsException("File yet exists: " + file.getOriginalFilename());
+            }
+
+            minioService.saveFile(file, trimPath);
+
+            return new FileResponse(
+                    trimPath.isEmpty() ? "/" : trimPath,
+                    file.getOriginalFilename(),
+                    file.getSize(),
+                    ResourceType.FILE
+            );
         }
-        if(!errors.isEmpty()){
-            throw new PathException(errors);
+        for(MultipartFile file : files){
+            String pathWithFilename = trimPath + file.getOriginalFilename();
+
+            if(minioService.isResourceExists(pathWithFilename)){
+                throw new FileYetExistsException("File yet exists: " + file.getOriginalFilename());
+            }
+
+            minioService.saveFile(file, trimPath);
         }
 
-        String pathWithFilename = path + file.getOriginalFilename();
+        String nameNewDirectory = PathParser.getNameDirectory(files.get(0).getOriginalFilename());
 
-        if(minioService.isResourceExists(pathWithFilename)){
-            throw new FileYetExistsException("File yet exists: " + file.getOriginalFilename());
-        }
-
-        minioService.saveFile(file, path);
-
-        return new FileResponse(
-                path.isEmpty() ? "/" : path,
-                file.getOriginalFilename(),
-                file.getSize(),
-                ResourceType.FILE
+        return new DirectoryResponse(
+                trimPath.isEmpty() ? "/" : trimPath,
+                nameNewDirectory,
+                ResourceType.DIRECTORY
         );
     }
 
     private String trimAndValidate(String path) {
+        if(path.isEmpty()){
+            return "";
+        }
         if(path.startsWith("/")){
             path = path.substring(1);
         }

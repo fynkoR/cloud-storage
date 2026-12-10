@@ -29,9 +29,11 @@ public class ResourceController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ResourceResponse> upload(
             @RequestParam(defaultValue = "") String path,
-            @ModelAttribute MultipartFile file
+            @RequestParam("object") List<MultipartFile> files
     ) {
-        ResourceResponse resourceResponse = resourceService.upload(path, file);
+        System.out.println("Путь: " + path);
+        System.out.println("Имя файла: " + files);
+        ResourceResponse resourceResponse = resourceService.upload(path, files);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(resourceResponse);
