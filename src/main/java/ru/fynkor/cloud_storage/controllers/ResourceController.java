@@ -31,8 +31,6 @@ public class ResourceController {
             @RequestParam(defaultValue = "") String path,
             @RequestParam("object") List<MultipartFile> files
     ) {
-        System.out.println("Путь: " + path);
-        System.out.println("Имя файла: " + files);
         ResourceResponse resourceResponse = resourceService.upload(path, files);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
