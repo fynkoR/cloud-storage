@@ -28,7 +28,7 @@ public class DirectoryServiceTest {
     private static final MinIOContainer minio = new MinIOContainer(DockerImageName.parse("pgsty/silo").asCompatibleSubstituteFor("minio/minio"));
 
     @DynamicPropertySource
-    static void configureProperty(DynamicPropertyRegistry registry){
+    static void configureProperty(DynamicPropertyRegistry registry) {
         registry.add("minio.url", minio::getS3URL);
         registry.add("minio.accessKey", minio::getUserName);
         registry.add("minio.secretKey", minio::getPassword);
@@ -44,7 +44,7 @@ public class DirectoryServiceTest {
     private MinioService minioService;
 
     @BeforeEach
-    public void createUserAndAddInContext(){
+    public void createUserAndAddInContext() {
         User user = new User(
                 "test_user",
                 "password"
@@ -57,7 +57,7 @@ public class DirectoryServiceTest {
         SecurityContextHolder.setContext(securityContext);
     }
 
-    private ResourceResponse createDirectory(){
+    private ResourceResponse createDirectory() {
         String path = "";
         String directoryName = "folder";
 
@@ -65,14 +65,14 @@ public class DirectoryServiceTest {
     }
 
     @Test
-    public void createDirectoryResultInBucket(){
+    public void createDirectoryResultInBucket() {
         ResourceResponse resourceResponse = createDirectory();
 
         assertThat(minioService.isResourceExists(resourceResponse.path() + resourceResponse.name() + "/")).isTrue();
     }
 
     @Test
-    public void shouldRenameDirectorySuccess(){
+    public void shouldRenameDirectorySuccess() {
         ResourceResponse responseCreateDirectory = createDirectory();
 
         String newDirectoryName = "new_folder";
@@ -83,7 +83,7 @@ public class DirectoryServiceTest {
     }
 
     @Test
-    public void shouldRemoveDirectorySuccess(){
+    public void shouldRemoveDirectorySuccess() {
         ResourceResponse responseCreateDirectory = createDirectory();
 
         resourceService.delete(responseCreateDirectory.name() + "/");

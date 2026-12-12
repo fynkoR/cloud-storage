@@ -40,11 +40,15 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 @Transactional
 public class ResourceServiceTest {
 
+    // TODO: необъодимо сделать тесты для этого (пока хз как это придумать):
+    //  Проверка прав доступа - пользователь не должен иметь доступа к чужим файлам
+    //  Поиск - пользователь может находить свои файлы, но не чужие
+
     @Container
     private static final MinIOContainer minio = new MinIOContainer(DockerImageName.parse("pgsty/silo").asCompatibleSubstituteFor("minio/minio"));
 
     @DynamicPropertySource
-    static void configureProperty(DynamicPropertyRegistry registry){
+    static void configureProperty(DynamicPropertyRegistry registry) {
         registry.add("minio.url", minio::getS3URL);
         registry.add("minio.accessKey", minio::getUserName);
         registry.add("minio.secretKey", minio::getPassword);
@@ -57,7 +61,7 @@ public class ResourceServiceTest {
     private MinioService minioService;
 
     @BeforeEach
-    public void createUserAndAddInContext(){
+    public void createUserAndAddInContext() {
         User user = new User(
                 "test_user",
                 "password"
@@ -71,7 +75,7 @@ public class ResourceServiceTest {
     }
 
     @SneakyThrows
-    private MockMultipartFile createMockMultipartFile(String filename, String context){
+    private MockMultipartFile createMockMultipartFile(String filename, String context) {
         ByteArrayInputStream in = new ByteArrayInputStream(context.getBytes(StandardCharsets.UTF_8));
 
         return new MockMultipartFile(
@@ -82,7 +86,7 @@ public class ResourceServiceTest {
         );
     }
 
-    private ResourceResponse createFile(){
+    private ResourceResponse createFile() {
         String path = "";
         String filename = "file.txt";
         String contentInFile = "Hello World !";
@@ -96,14 +100,14 @@ public class ResourceServiceTest {
     }
 
     @Test
-    public void uploadFileResultInBucket(){
+    public void uploadFileResultInBucket() {
         ResourceResponse resourceResponse = createFile();
 
         assertThat(minioService.isResourceExists(resourceResponse.path() + resourceResponse.name())).isTrue();
     }
 
     @Test
-    public void shouldRenameFileSuccess(){
+    public void shouldRenameFileSuccess() {
         ResourceResponse responseCreateFile = createFile();
 
         String newFilename = "text.txt";
@@ -114,7 +118,7 @@ public class ResourceServiceTest {
     }
 
     @Test
-    public void shouldRemoveFileSuccess(){
+    public void shouldRemoveFileSuccess() {
         ResourceResponse responseCreateFile = createFile();
 
         resourceService.delete(responseCreateFile.path() + responseCreateFile.name());
@@ -122,4 +126,27 @@ public class ResourceServiceTest {
         assertThat(minioService.isResourceExists(responseCreateFile.name())).isFalse();
     }
 
+    @Test
+    public void shouldGetInfoAboutNewFileSuccess(){
+        ResourceResponse responseCreateFile = createFile();
+
+        String pathFile = responseCreateFile.path() + responseCreateFile.name();
+
+        ResourceResponse resourceResponse = resourceService.getInfo(pathFile);
+
+        assertThat(responseCreateFile.path()).isEqualTo(resourceResponse.path());
+        assertThat(responseCreateFile.name()).isEqualTo(resourceResponse.name());
+        assertThat(responseCreateFile.type()).isEqualTo(resourceResponse.type());
+    }
+
+    @Test
+    public void shouldSearchFileByQuery(){
+        ResourceResponse responseCreateFile = createFile();
+
+        String query = "file";
+
+        List<ResourceResponse> resourceResponseList = resourceService.search(query);
+
+        System.out.println(resourceResponseList);
+    }
 }

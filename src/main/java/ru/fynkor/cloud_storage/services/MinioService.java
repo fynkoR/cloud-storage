@@ -283,29 +283,14 @@ public class MinioService {
                 .build()
         );
 
-        Set<String> listResourcesForQuery = new HashSet<>();
+        List<String> paths = new ArrayList<>();
 
-        for (Result<Item> item : results) {
-            String path = item.get().objectName();
-
-            if (path.equals(pathForUser)) {
-                continue;
-            }
-
-            if (PathParser.getNameResource(path.toLowerCase()).contains(query.toLowerCase())) {
-                String pathWithoutPrefixUser = PathParser.getPathWithoutPrefixUser(path);
-
-                listResourcesForQuery.add(pathWithoutPrefixUser);
-            }
-            if (PathParser.getNameDirectory(path.toLowerCase()).contains(query.toLowerCase())) {
-                String pathToDirectory = PathParser.getPathToResource(path);
-                String pathToDirectoryWithoutPrefixUser = PathParser.getPathWithoutPrefixUser(pathToDirectory);
-
-                listResourcesForQuery.add(pathToDirectoryWithoutPrefixUser);
-            }
+        for(Result<Item> item : results){
+            String path = PathParser.getPathWithoutPrefixUser(item.get().objectName());
+            paths.add(path);
         }
 
-        return listResourcesForQuery.stream().toList();
+        return PathParser.getPathsByQuery(paths, query);
     }
 
     public List<String> getPathsResourcesInDirectory(String path) {

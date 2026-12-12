@@ -2,6 +2,9 @@ package ru.fynkor.cloud_storage.utils;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public final class PathParser {
 
@@ -39,11 +42,36 @@ public final class PathParser {
     }
 
     public static String getNameDirectory(String path){
+        Path getPath = Paths.get(path);
+        if(getPath.getParent() == null){
+            return getPath.getFileName().toString();
+        }
         String pathToDirectory = getPathToResource(path);
         return getNameResource(pathToDirectory);
     }
 
     public static String getNewPathRelativeRenamed(String fromPath, String toPath, String resourcePath){
         return toPath + resourcePath.replace(fromPath, "");
+    }
+
+    public static List<String> getPathsByQuery(List<String> paths, String query){
+        Set<String> results = new HashSet<>();
+
+        for(String pathFromList : paths){
+            //String pathWithoutPrefix = getPathWithoutPrefixUser(pathFromList);
+
+            if(pathFromList.isEmpty()){
+                continue;
+            }
+
+            if(getNameResource(pathFromList.toLowerCase()).contains(query.toLowerCase())){
+                results.add(pathFromList);
+            }
+            if(getNameDirectory(pathFromList.toLowerCase()).contains(query.toLowerCase())){
+                results.add(getNameDirectory(pathFromList) + "/");
+            }
+        }
+
+        return results.stream().toList();
     }
 }

@@ -59,6 +59,7 @@ public class ResourceController {
                 .build();
     }
 
+    // TODO: покрыть тестами (мб для этого нужен тест для контроллера)
     @GetMapping("/download")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<StreamingResponseBody> download(
