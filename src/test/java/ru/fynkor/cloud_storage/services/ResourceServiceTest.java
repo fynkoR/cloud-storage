@@ -122,5 +122,4 @@ public class ResourceServiceTest {
         assertThat(minioService.isResourceExists(responseCreateFile.name())).isFalse();
     }
 
-
 }
