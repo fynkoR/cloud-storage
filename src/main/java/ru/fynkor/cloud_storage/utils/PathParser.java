@@ -8,66 +8,64 @@ import java.util.Set;
 
 public final class PathParser {
 
-    public static String getPathToResource(String path){
+    public static String getPathToResource(String path) {
         Path getPath = Paths.get(path);
-        if(getPath.getParent() == null){
+        if (getPath.getParent() == null) {
             return "/";
         }
         return normalizePathToDirectory(getPath.getParent().toString());
     }
 
-    public static String normalizePathToDirectory(String getPath){
+    public static String normalizePathToDirectory(String getPath) {
         getPath += "/";
         return getPath.replace("\\", "/");
     }
 
-    public static String getZipNameDirectory(String path){
+    public static String getZipNameDirectory(String path) {
         return getNameResource(path) + ".zip";
     }
 
-    public static String getNameResource(String path){
+    public static String getNameResource(String path) {
         Path getPath = Paths.get(path);
         return getPath.getFileName().toString();
     }
 
-    public static String getPathStartWithNameDirectory(String path, String nameDirectory){
+    public static String getPathStartWithNameDirectory(String path, String nameDirectory) {
         int indexOfNameDirectory = path.indexOf(nameDirectory);
         int indexAfterNameDirectoryAndSlash = indexOfNameDirectory + nameDirectory.length() + 1;
         return path.substring(indexAfterNameDirectoryAndSlash);
     }
 
-    public static String getPathWithoutPrefixUser(String path){
+    public static String getPathWithoutPrefixUser(String path) {
         int indexOfPrefixUser = path.indexOf('/');
         return path.substring(indexOfPrefixUser + 1);
     }
 
-    public static String getNameDirectory(String path){
+    public static String getNameDirectory(String path) {
         Path getPath = Paths.get(path);
-        if(getPath.getParent() == null){
+        if (getPath.getParent() == null) {
             return getPath.getFileName().toString();
         }
         String pathToDirectory = getPathToResource(path);
         return getNameResource(pathToDirectory);
     }
 
-    public static String getNewPathRelativeRenamed(String fromPath, String toPath, String resourcePath){
+    public static String getNewPathRelativeRenamed(String fromPath, String toPath, String resourcePath) {
         return toPath + resourcePath.replace(fromPath, "");
     }
 
-    public static List<String> getPathsByQuery(List<String> paths, String query){
+    public static List<String> getPathsByQuery(List<String> paths, String query) {
         Set<String> results = new HashSet<>();
 
-        for(String pathFromList : paths){
-            //String pathWithoutPrefix = getPathWithoutPrefixUser(pathFromList);
-
-            if(pathFromList.isEmpty()){
+        for (String pathFromList : paths) {
+            if (pathFromList.isEmpty()) {
                 continue;
             }
 
-            if(getNameResource(pathFromList.toLowerCase()).contains(query.toLowerCase())){
+            if (getNameResource(pathFromList.toLowerCase()).contains(query.toLowerCase())) {
                 results.add(pathFromList);
             }
-            if(getNameDirectory(pathFromList.toLowerCase()).contains(query.toLowerCase())){
+            if (pathFromList.contains("/") && getNameDirectory(pathFromList.toLowerCase()).contains(query.toLowerCase())) {
                 results.add(getNameDirectory(pathFromList) + "/");
             }
         }
