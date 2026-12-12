@@ -83,7 +83,7 @@ public class MinioService {
     @SneakyThrows
     public void saveFile(MultipartFile file, String path) {
         String userPath = getPathForUser(path);
-        String userPathWithFileName = userPath + "/" + file.getOriginalFilename();
+        String userPathWithFileName = userPath + file.getOriginalFilename();
         minioClient.putObject(PutObjectArgs
                 .builder()
                 .bucket(minioProperties.getBucket())

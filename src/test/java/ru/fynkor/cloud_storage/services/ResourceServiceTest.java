@@ -1,6 +1,7 @@
 package ru.fynkor.cloud_storage.services;
 
 import lombok.SneakyThrows;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,7 +56,8 @@ public class ResourceServiceTest {
     @Autowired
     private MinioService minioService;
 
-    private void createUserAndAddInContext(){
+    @BeforeEach
+    public void createUserAndAddInContext(){
         User user = new User(
                 "test_user",
                 "password"
@@ -80,10 +82,7 @@ public class ResourceServiceTest {
         );
     }
 
-    @Test
-    public void uploadFileResultInBucket(){
-        createUserAndAddInContext();
-
+    private ResourceResponse createFile(){
         String path = "";
         String filename = "file.txt";
         String contentInFile = "Hello World !";
@@ -93,9 +92,34 @@ public class ResourceServiceTest {
         List<MultipartFile> multipartFileList = new ArrayList<>();
         multipartFileList.add(file);
 
-        ResourceResponse resourceResponse = resourceService.upload(path, multipartFileList);
+        return resourceService.upload(path, multipartFileList);
+    }
+
+    @Test
+    public void uploadFileResultInBucket(){
+        ResourceResponse resourceResponse = createFile();
 
         assertThat(minioService.isResourceExists(resourceResponse.path() + resourceResponse.name())).isTrue();
+    }
+
+    @Test
+    public void shouldRenameFileSuccess(){
+        ResourceResponse responseCreateFile = createFile();
+
+        String newFilename = "text.txt";
+
+        ResourceResponse resourceResponse = resourceService.move(responseCreateFile.name(), newFilename);
+
+        assertThat(minioService.isResourceExists(resourceResponse.name())).isTrue();
+    }
+
+    @Test
+    public void shouldRemoveFileSuccess(){
+        ResourceResponse responseCreateFile = createFile();
+
+        resourceService.delete(responseCreateFile.path() + responseCreateFile.name());
+
+        assertThat(minioService.isResourceExists(responseCreateFile.name())).isFalse();
     }
 
 
