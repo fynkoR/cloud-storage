@@ -31,6 +31,8 @@ import org.testcontainers.utility.DockerImageName;
 import ru.fynkor.cloud_storage.dto.FileResponse;
 import ru.fynkor.cloud_storage.dto.ResourceResponse;
 import ru.fynkor.cloud_storage.entities.User;
+import ru.fynkor.cloud_storage.exceptions.PathException;
+import ru.fynkor.cloud_storage.exceptions.UploadException;
 import ru.fynkor.cloud_storage.props.MinioProperties;
 import ru.fynkor.cloud_storage.security.CustomUserDetails;
 
@@ -42,6 +44,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
 @Testcontainers
 @SpringBootTest
@@ -115,6 +118,27 @@ public class ResourceServiceTest {
         ResourceResponse resourceResponse = createFile("", "file.txt", "Hello world !");
 
         assertThat(minioService.isResourceExists(resourceResponse.path() + resourceResponse.name())).isTrue();
+    }
+
+    @Test
+    public void uploadFileWithNotValidPath(){
+        assertThatThrownBy(
+                () -> createFile("folder?/", "file.txt", "Hello world !")
+        ).isInstanceOf(PathException.class);
+    }
+
+    @Test
+    public void uploadFileWithNotValidFilename() {
+        assertThatThrownBy(
+                () -> createFile("", "fil?.txt", "Hello world !")
+        ).isInstanceOf(PathException.class);
+    }
+
+    @Test
+    public void uploadFileWithNoContent(){
+        assertThatThrownBy(
+                () -> createFile("", "fil?.txt", "")
+        ).isInstanceOf(PathException.class);
     }
 
     @Test

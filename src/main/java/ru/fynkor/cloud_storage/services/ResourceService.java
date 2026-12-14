@@ -200,13 +200,8 @@ public class ResourceService {
 
         if(files.size() == 1){
             MultipartFile file = files.get(0);
-            String pathWithFilename = trimPath + file.getOriginalFilename();
 
-            if(minioService.isResourceExists(pathWithFilename)){
-                throw new FileYetExistsException("File yet exists: " + file.getOriginalFilename());
-            }
-
-            minioService.saveFile(file, trimPath);
+            performSaveFile(trimPath, file);
 
             return new FileResponse(
                     trimPath.isEmpty() ? "/" : trimPath,
@@ -216,13 +211,7 @@ public class ResourceService {
             );
         }
         for(MultipartFile file : files){
-            String pathWithFilename = trimPath + file.getOriginalFilename();
-
-            if(minioService.isResourceExists(pathWithFilename)){
-                throw new FileYetExistsException("File yet exists: " + file.getOriginalFilename());
-            }
-
-            minioService.saveFile(file, trimPath);
+            performSaveFile(trimPath, file);
         }
 
         String nameNewDirectory = PathParser.getNameDirectory(files.get(0).getOriginalFilename());
@@ -232,6 +221,31 @@ public class ResourceService {
                 nameNewDirectory,
                 ResourceType.DIRECTORY
         );
+    }
+
+    private void performSaveFile(String trimPath, MultipartFile file) {
+        if(file.getOriginalFilename() == null || file.getOriginalFilename().isBlank()){
+            throw new PathException("Filename is empty");
+        }
+
+        String filename = file.getOriginalFilename().trim();
+
+        String errors = Validator.validateFilename(filename);
+        if(!errors.isBlank()){
+            throw new PathException(errors);
+        }
+
+        if(file.isEmpty()){
+            throw new UploadException("File is empty. File name must have name");
+        }
+
+        String pathWithFilename = trimPath + filename;
+
+        if(minioService.isResourceExists(pathWithFilename)){
+            throw new FileYetExistsException("File yet exists: " + file.getOriginalFilename());
+        }
+
+        minioService.saveFile(file, trimPath);
     }
 
     private String trimAndValidate(String path) {
