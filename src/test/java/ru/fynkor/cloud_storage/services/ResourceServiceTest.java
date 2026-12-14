@@ -1,6 +1,12 @@
 package ru.fynkor.cloud_storage.services;
 
+import io.minio.ListObjectsArgs;
+import io.minio.MinioClient;
+import io.minio.RemoveObjectArgs;
+import io.minio.Result;
+import io.minio.messages.Item;
 import lombok.SneakyThrows;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,6 +19,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +31,7 @@ import org.testcontainers.utility.DockerImageName;
 import ru.fynkor.cloud_storage.dto.FileResponse;
 import ru.fynkor.cloud_storage.dto.ResourceResponse;
 import ru.fynkor.cloud_storage.entities.User;
+import ru.fynkor.cloud_storage.props.MinioProperties;
 import ru.fynkor.cloud_storage.security.CustomUserDetails;
 
 import java.io.ByteArrayInputStream;
@@ -38,6 +46,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 @Testcontainers
 @SpringBootTest
 @Transactional
+@DirtiesContext
 public class ResourceServiceTest {
 
     // TODO: необъодимо сделать тесты для этого (пока хз как это придумать):
@@ -60,6 +69,33 @@ public class ResourceServiceTest {
     @Autowired
     private MinioService minioService;
 
+    @Autowired
+    private MinioClient minioClient;
+
+    @Autowired
+    private MinioProperties minioProperties;
+
+    @SneakyThrows
+    private MockMultipartFile createMockMultipartFile(String filename, String context) {
+        ByteArrayInputStream in = new ByteArrayInputStream(context.getBytes(StandardCharsets.UTF_8));
+
+        return new MockMultipartFile(
+                "object",
+                filename,
+                MediaType.TEXT_EVENT_STREAM_VALUE,
+                in
+        );
+    }
+
+    private ResourceResponse createFile(String path, String filename, String content) {
+        MultipartFile file = createMockMultipartFile(filename, content);
+
+        List<MultipartFile> multipartFileList = new ArrayList<>();
+        multipartFileList.add(file);
+
+        return resourceService.upload(path, multipartFileList);
+    }
+
     @BeforeEach
     public void createUserAndAddInContext() {
         User user = new User(
@@ -74,41 +110,16 @@ public class ResourceServiceTest {
         SecurityContextHolder.setContext(securityContext);
     }
 
-    @SneakyThrows
-    private MockMultipartFile createMockMultipartFile(String filename, String context) {
-        ByteArrayInputStream in = new ByteArrayInputStream(context.getBytes(StandardCharsets.UTF_8));
-
-        return new MockMultipartFile(
-                "object",
-                filename,
-                MediaType.TEXT_EVENT_STREAM_VALUE,
-                in
-        );
-    }
-
-    private ResourceResponse createFile() {
-        String path = "";
-        String filename = "file.txt";
-        String contentInFile = "Hello World !";
-
-        MultipartFile file = createMockMultipartFile(filename, contentInFile);
-
-        List<MultipartFile> multipartFileList = new ArrayList<>();
-        multipartFileList.add(file);
-
-        return resourceService.upload(path, multipartFileList);
-    }
-
     @Test
     public void uploadFileResultInBucket() {
-        ResourceResponse resourceResponse = createFile();
+        ResourceResponse resourceResponse = createFile("", "file.txt", "Hello world !");
 
         assertThat(minioService.isResourceExists(resourceResponse.path() + resourceResponse.name())).isTrue();
     }
 
     @Test
     public void shouldRenameFileSuccess() {
-        ResourceResponse responseCreateFile = createFile();
+        ResourceResponse responseCreateFile = createFile("", "file.txt", "Hello world !");
 
         String newFilename = "text.txt";
 
@@ -119,7 +130,7 @@ public class ResourceServiceTest {
 
     @Test
     public void shouldRemoveFileSuccess() {
-        ResourceResponse responseCreateFile = createFile();
+        ResourceResponse responseCreateFile = createFile("", "file.txt", "Hello world !");
 
         resourceService.delete(responseCreateFile.path() + responseCreateFile.name());
 
@@ -127,8 +138,8 @@ public class ResourceServiceTest {
     }
 
     @Test
-    public void shouldGetInfoAboutNewFileSuccess(){
-        ResourceResponse responseCreateFile = createFile();
+    public void shouldGetInfoAboutNewFileSuccess() {
+        ResourceResponse responseCreateFile = createFile("", "file.txt", "Hello world !");
 
         String pathFile = responseCreateFile.path() + responseCreateFile.name();
 
@@ -140,13 +151,33 @@ public class ResourceServiceTest {
     }
 
     @Test
-    public void shouldSearchFileByQuery(){
-        ResourceResponse responseCreateFile = createFile();
+    public void shouldSearchFileByQuery() {
+        ResourceResponse responseCreateFile = createFile("", "file.txt", "Hello world !");
 
         String query = "file";
 
         List<ResourceResponse> resourceResponseList = resourceService.search(query);
 
-        System.out.println(resourceResponseList);
+        assertThat(resourceResponseList.contains(responseCreateFile)).isTrue();
+    }
+
+    @AfterEach
+    @SneakyThrows
+    public void cleanBucket() {
+        Iterable<Result<Item>> results = minioClient.listObjects(ListObjectsArgs
+                .builder()
+                .bucket(minioProperties.getBucket())
+                .recursive(true)
+                .build()
+        );
+
+        for (Result<Item> item : results) {
+            minioClient.removeObject(RemoveObjectArgs
+                    .builder()
+                    .bucket(minioProperties.getBucket())
+                    .object(item.get().objectName())
+                    .build()
+            );
+        }
     }
 }
