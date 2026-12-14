@@ -31,7 +31,9 @@ import org.testcontainers.utility.DockerImageName;
 import ru.fynkor.cloud_storage.dto.FileResponse;
 import ru.fynkor.cloud_storage.dto.ResourceResponse;
 import ru.fynkor.cloud_storage.entities.User;
+import ru.fynkor.cloud_storage.exceptions.FileYetExistsException;
 import ru.fynkor.cloud_storage.exceptions.PathException;
+import ru.fynkor.cloud_storage.exceptions.ResourceNotFoundException;
 import ru.fynkor.cloud_storage.exceptions.UploadException;
 import ru.fynkor.cloud_storage.props.MinioProperties;
 import ru.fynkor.cloud_storage.security.CustomUserDetails;
@@ -100,7 +102,7 @@ public class ResourceServiceTest {
     }
 
     @BeforeEach
-    public void createUserAndAddInContext() {
+    public void createUserAndAddInContextAndCreateBucket() {
         User user = new User(
                 "test_user",
                 "password"
@@ -111,6 +113,8 @@ public class ResourceServiceTest {
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(customUserDetails, null, customUserDetails.getAuthorities());
         securityContext.setAuthentication(auth);
         SecurityContextHolder.setContext(securityContext);
+
+        minioService.createBucket();
     }
 
     @Test
@@ -142,6 +146,15 @@ public class ResourceServiceTest {
     }
 
     @Test
+    public void uploadYetExitingFile(){
+        ResourceResponse resourceResponse = createFile("", "file.txt", "Hello world !");
+
+        assertThatThrownBy(
+                () -> createFile("", resourceResponse.name(), "Hello world !")
+        ).isInstanceOf(FileYetExistsException.class);
+    }
+
+    @Test
     public void shouldRenameFileSuccess() {
         ResourceResponse responseCreateFile = createFile("", "file.txt", "Hello world !");
 
@@ -153,12 +166,30 @@ public class ResourceServiceTest {
     }
 
     @Test
+    public void shouldFailRenameFileWithNotValidFilename(){
+        ResourceResponse responseCreateFile = createFile("", "file.txt", "Hello world !");
+
+        String newFilename = "text?.txt";
+
+        assertThatThrownBy(
+                () -> resourceService.move(responseCreateFile.name(), newFilename)
+        ).isInstanceOf(PathException.class);
+    }
+
+    @Test
     public void shouldRemoveFileSuccess() {
         ResourceResponse responseCreateFile = createFile("", "file.txt", "Hello world !");
 
         resourceService.delete(responseCreateFile.path() + responseCreateFile.name());
 
         assertThat(minioService.isResourceExists(responseCreateFile.name())).isFalse();
+    }
+
+    @Test
+    public void shouldFailRemoveNoExitingFile() {
+        assertThatThrownBy(
+                () -> resourceService.delete("no_exiting_file.txt")
+        ).isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test
