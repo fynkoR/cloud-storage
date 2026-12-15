@@ -25,6 +25,8 @@ import ru.fynkor.cloud_storage.dto.ResourceResponse;
 import ru.fynkor.cloud_storage.entities.User;
 import ru.fynkor.cloud_storage.exceptions.FolderYetExistsException;
 import ru.fynkor.cloud_storage.exceptions.PathException;
+import ru.fynkor.cloud_storage.exceptions.ResourceNotFoundException;
+import ru.fynkor.cloud_storage.exceptions.ResourceYetExistsException;
 import ru.fynkor.cloud_storage.props.MinioProperties;
 import ru.fynkor.cloud_storage.security.CustomUserDetails;
 
@@ -115,6 +117,7 @@ public class DirectoryServiceTest {
         ).isInstanceOf(FolderYetExistsException.class);
     }
 
+    // TODO: посмотреть что там еще на счет ошибок для папок
 
     @Test
     public void shouldRenameDirectorySuccess() {
@@ -125,6 +128,37 @@ public class DirectoryServiceTest {
         ResourceResponse resourceResponse = resourceService.move(responseCreateDirectory.name() + "/", newDirectoryName + "/");
 
         assertThat(minioService.isResourceExists(resourceResponse.name() + "/"));
+    }
+
+    @Test
+    public void shouldFailRenameDirectoryIfNameDirectoryIsNotValid() {
+        ResourceResponse responseCreateDirectory = createDirectory("", "folder");
+
+        String newDirectoryName = "new_fo?der";
+
+        assertThatThrownBy(
+                () -> resourceService.move(responseCreateDirectory.name() + "/", newDirectoryName + "/")
+        ).isInstanceOf(PathException.class);
+    }
+
+    @Test
+    public void shouldFailRenameNoExitingDirectory() {
+        String directoryName = "no_exiting_directory/";
+        String newDirectoryName = "folder/";
+
+        assertThatThrownBy(
+                () -> resourceService.move(directoryName, newDirectoryName)
+        ).isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    public void shouldFailRenameYetExitingDirectory() {
+        ResourceResponse responseCreateDirectory1 = createDirectory("", "folder");
+        ResourceResponse responseCreateDirectory2 = createDirectory("", "angry_folder");
+
+        assertThatThrownBy(
+                () -> resourceService.move(responseCreateDirectory1.name() + "/", responseCreateDirectory2.name() + "/")
+        ).isInstanceOf(ResourceYetExistsException.class);
     }
 
     @Test
