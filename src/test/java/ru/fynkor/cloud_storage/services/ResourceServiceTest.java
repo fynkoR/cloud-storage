@@ -187,14 +187,10 @@ public class ResourceServiceTest {
         ResourceResponse responseCreateFile1 = createFile("", "file.txt", "Hello world !");
         ResourceResponse responseCreateFile2 = createFile("", "angry.txt", "Im angry !");
 
-        String newFilename = responseCreateFile2.name();
-
         assertThatThrownBy(
                 () -> resourceService.move(responseCreateFile1.name(), responseCreateFile2.name())
         ).isInstanceOf(ResourceYetExistsException.class);
     }
-
-
 
     @Test
     public void shouldRemoveFileSuccess() {
@@ -226,6 +222,13 @@ public class ResourceServiceTest {
     }
 
     @Test
+    public void shouldFailGetInfoAboutNoExitingFile(){
+        assertThatThrownBy(
+                () -> resourceService.getInfo("no_exiting_file.txt")
+        ).isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
     public void shouldSearchFileByQuery() {
         ResourceResponse responseCreateFile = createFile("", "file.txt", "Hello world !");
 
@@ -234,6 +237,17 @@ public class ResourceServiceTest {
         List<ResourceResponse> resourceResponseList = resourceService.search(query);
 
         assertThat(resourceResponseList.contains(responseCreateFile)).isTrue();
+    }
+
+    @Test
+    public void shouldReturnEmptyWhenNoFilesMatchQuery(){
+        ResourceResponse responseCreateFile = createFile("", "file.txt", "Hello world !");
+
+        String query = "angry";
+
+        List<ResourceResponse> resourceResponseList = resourceService.search(query);
+
+        assertThat(resourceResponseList).isNull();
     }
 
     @AfterEach
