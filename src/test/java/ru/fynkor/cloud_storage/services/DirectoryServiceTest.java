@@ -234,6 +234,13 @@ public class DirectoryServiceTest {
     }
 
     @Test
+    public void shouldFailGetInfoAboutNoExitingDirectory() {
+        assertThatThrownBy(
+                () -> resourceService.getInfo("no_exiting_directory/")
+        ).isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
     public void shouldSearchFileByQuerySuccess() {
         ResourceResponse responseCreateDirectory = createDirectory("", "folder");
 
@@ -242,6 +249,17 @@ public class DirectoryServiceTest {
         List<ResourceResponse> resourceResponse = resourceService.search(query);
 
         assertThat(resourceResponse.contains(responseCreateDirectory)).isTrue();
+    }
+
+    @Test
+    public void shouldReturnEmptyWhenNoFolderMatchQuery(){
+        ResourceResponse responseCreateDirectory = createDirectory("", "folder");
+
+        String query = "no_exiting_directory";
+
+        List<ResourceResponse> resourceResponseList = resourceService.search(query);
+
+        assertThat(resourceResponseList).isNull();
     }
 
     @AfterEach
