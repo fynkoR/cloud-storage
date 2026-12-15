@@ -31,10 +31,7 @@ import org.testcontainers.utility.DockerImageName;
 import ru.fynkor.cloud_storage.dto.FileResponse;
 import ru.fynkor.cloud_storage.dto.ResourceResponse;
 import ru.fynkor.cloud_storage.entities.User;
-import ru.fynkor.cloud_storage.exceptions.FileYetExistsException;
-import ru.fynkor.cloud_storage.exceptions.PathException;
-import ru.fynkor.cloud_storage.exceptions.ResourceNotFoundException;
-import ru.fynkor.cloud_storage.exceptions.UploadException;
+import ru.fynkor.cloud_storage.exceptions.*;
 import ru.fynkor.cloud_storage.props.MinioProperties;
 import ru.fynkor.cloud_storage.security.CustomUserDetails;
 
@@ -175,6 +172,29 @@ public class ResourceServiceTest {
                 () -> resourceService.move(responseCreateFile.name(), newFilename)
         ).isInstanceOf(PathException.class);
     }
+
+    @Test
+    public void shouldFailRenameNoExitingFile(){
+        String newFilename = "text.txt";
+
+        assertThatThrownBy(
+                () -> resourceService.move("no_exiting_file.txt", newFilename)
+        ).isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    public void shouldFailRenameIfYetExitingFile(){
+        ResourceResponse responseCreateFile1 = createFile("", "file.txt", "Hello world !");
+        ResourceResponse responseCreateFile2 = createFile("", "angry.txt", "Im angry !");
+
+        String newFilename = responseCreateFile2.name();
+
+        assertThatThrownBy(
+                () -> resourceService.move(responseCreateFile1.name(), responseCreateFile2.name())
+        ).isInstanceOf(ResourceYetExistsException.class);
+    }
+
+
 
     @Test
     public void shouldRemoveFileSuccess() {
