@@ -11,25 +11,28 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.testcontainers.containers.MinIOContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import ru.fynkor.cloud_storage.dto.ResourceResponse;
 import ru.fynkor.cloud_storage.entities.User;
-import ru.fynkor.cloud_storage.exceptions.FolderYetExistsException;
-import ru.fynkor.cloud_storage.exceptions.PathException;
-import ru.fynkor.cloud_storage.exceptions.ResourceNotFoundException;
-import ru.fynkor.cloud_storage.exceptions.ResourceYetExistsException;
+import ru.fynkor.cloud_storage.exceptions.*;
 import ru.fynkor.cloud_storage.props.MinioProperties;
 import ru.fynkor.cloud_storage.security.CustomUserDetails;
 
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -84,6 +87,27 @@ public class DirectoryServiceTest {
         return directoryService.create(path + directoryName + "/");
     }
 
+    @SneakyThrows
+    private MockMultipartFile createMockMultipartFile(String filename, String context) {
+        ByteArrayInputStream in = new ByteArrayInputStream(context.getBytes(StandardCharsets.UTF_8));
+
+        return new MockMultipartFile(
+                "object",
+                filename,
+                MediaType.TEXT_EVENT_STREAM_VALUE,
+                in
+        );
+    }
+
+    private ResourceResponse createFile(String path, String filename, String content) {
+        MultipartFile file = createMockMultipartFile(filename, content);
+
+        List<MultipartFile> multipartFileList = new ArrayList<>();
+        multipartFileList.add(file);
+
+        return resourceService.upload(path, multipartFileList);
+    }
+
     @Test
     public void createDirectoryResultInBucket() {
         ResourceResponse resourceResponse = createDirectory("", "folder");
@@ -117,7 +141,15 @@ public class DirectoryServiceTest {
         ).isInstanceOf(FolderYetExistsException.class);
     }
 
-    // TODO: посмотреть что там еще на счет ошибок для папок
+    @Test
+    public void shouldFailCreateIfParentDirectoryNotFound() {
+        String path = "folder/";
+        String directoryName = "new_folder";
+
+        assertThatThrownBy(
+                () -> createDirectory(path, directoryName)
+        ).isInstanceOf(ParentFolderNotExistsException.class);
+    }
 
     @Test
     public void shouldRenameDirectorySuccess() {
@@ -168,6 +200,24 @@ public class DirectoryServiceTest {
         resourceService.delete(responseCreateDirectory.name() + "/");
 
         assertThat(minioService.isResourceExists(responseCreateDirectory.name() + "/")).isFalse();
+    }
+
+    @Test
+    public void shouldRemoveFilesInDirectoryIfRemoveDirectory() {
+        ResourceResponse responseCreateDirectory = createDirectory("", "folder");
+        ResourceResponse responseCreateFile = createFile("folder/", "file.txt", "Hello world !");
+
+        resourceService.delete(responseCreateDirectory.name() + "/");
+
+        assertThat(minioService.isResourceExists(responseCreateDirectory.name() + "/")).isFalse();
+        assertThat(minioService.isResourceExists(responseCreateFile.path() + responseCreateFile.name())).isFalse();
+    }
+
+    @Test
+    public void shouldFailRemoveNoExitingDirectory() {
+        assertThatThrownBy(
+                () -> resourceService.delete("no_exiting_directory/")
+        ).isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test
