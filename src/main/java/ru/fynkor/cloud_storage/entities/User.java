@@ -3,10 +3,12 @@ package ru.fynkor.cloud_storage.entities;
 import jakarta.persistence.*;
 import lombok.Getter;
 
+import java.io.Serializable;
+
 @Entity
 @Table(name = "Users")
 @Getter
-public class User {
+public class User implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

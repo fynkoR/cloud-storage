@@ -49,3 +49,6 @@ database.properties
 
 ### minio ###
 minio.properties
+
+### redis ###
+redis.properties
