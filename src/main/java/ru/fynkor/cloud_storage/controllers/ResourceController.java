@@ -1,5 +1,9 @@
 package ru.fynkor.cloud_storage.controllers;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -25,6 +29,15 @@ public class ResourceController {
         this.resourceService = resourceService;
     }
 
+    @Tag(name = "post_resource", description = "POST-методы управления файловой структорой")
+    @Operation(summary = "Аплоад", description = "Ответ в случае успеха: 201 Created с JSON: path, name, size, type")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Аплоад успешный"),
+            @ApiResponse(responseCode = "400", description = "Невалидное тело запроса"),
+            @ApiResponse(responseCode = "401", description = "Пользователь не авторизован"),
+            @ApiResponse(responseCode = "409", description = "Файл уже существует"),
+            @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
+    })
     @PostMapping()
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ResourceResponse> upload(
@@ -37,6 +50,15 @@ public class ResourceController {
                 .body(resourceResponse);
     }
 
+    @Tag(name = "get_resource", description = "GET-методы управления файловой структорой")
+    @Operation(summary = "Получение информации о ресурсе", description = "Ответ в случае успеха: 200 OK с JSON: path, name, type")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Получение информации успешно"),
+            @ApiResponse(responseCode = "400", description = "Невалидный или отсутствующий путь"),
+            @ApiResponse(responseCode = "401", description = "Пользователь не авторизован"),
+            @ApiResponse(responseCode = "404", description = "Ресурс не найден"),
+            @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
+    })
     @GetMapping
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ResourceResponse> getInfo(
@@ -48,6 +70,15 @@ public class ResourceController {
                 .body(resourceResponse);
     }
 
+    @Tag(name = "delete_resource", description = "DELETE-методы управления файловой структорой")
+    @Operation(summary = "Удаление ресурса", description = "Ответ в случае успеха: 204 No Content")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Удаление ресурса успешно"),
+            @ApiResponse(responseCode = "400", description = "Невалидный или отсутствующий путь"),
+            @ApiResponse(responseCode = "401", description = "Пользователь не авторизован"),
+            @ApiResponse(responseCode = "404", description = "Ресурс не найден"),
+            @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
+    })
     @DeleteMapping
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Void> delete(
@@ -60,6 +91,16 @@ public class ResourceController {
     }
 
     // TODO: покрыть тестами (мб для этого нужен тест для контроллера)
+    @Tag(name = "get_resource", description = "GET-методы управления файловой структорой")
+    @Operation(summary = "Скачивание ресурса",
+            description = "Ответ в случае успеха - 200 OK и бинарное содержимое файла с Content-Type: application/octet-stream.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Скачивание ресурса успешно"),
+            @ApiResponse(responseCode = "400", description = "Невалидный или отсутствующий путь"),
+            @ApiResponse(responseCode = "401", description = "Пользователь не авторизован"),
+            @ApiResponse(responseCode = "404", description = "Ресурс не найден"),
+            @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
+    })
     @GetMapping("/download")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<StreamingResponseBody> download(
@@ -80,6 +121,17 @@ public class ResourceController {
                 .body(stream);
     }
 
+    @Tag(name = "post_resource", description = "POST-методы управления файловой структорой")
+    @Operation(summary = "Переименование/перемещение ресурса",
+            description = "Ответ в случае успеха: 200 OK с JSON: path, name, size, type")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Переименование/перемещение ресурса успешно"),
+            @ApiResponse(responseCode = "400", description = "Невалидный или отсутствующий путь"),
+            @ApiResponse(responseCode = "401", description = "Пользователь не авторизован"),
+            @ApiResponse(responseCode = "404", description = "Ресурс не найден"),
+            @ApiResponse(responseCode = "409", description = "Ресурс, лежащий по пути to уже существует"),
+            @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
+    })
     @PostMapping("/move")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ResourceResponse> move(
@@ -93,6 +145,15 @@ public class ResourceController {
                 .body(resourceResponse);
     }
 
+    @Tag(name = "get_resource", description = "GET-методы управления файловой структорой")
+    @Operation(summary = "Поиск ресурса",
+            description = "Ответ в случае успеха: 200 OK с JSON (коллекция найденных ресурсов): path, name, size, type")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Поиск ресурса успешно"),
+            @ApiResponse(responseCode = "400", description = "Невалидный или отсутствующий путь"),
+            @ApiResponse(responseCode = "401", description = "Пользователь не авторизован"),
+            @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
+    })
     @GetMapping("/search")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<ResourceResponse>> search(

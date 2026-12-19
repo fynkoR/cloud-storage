@@ -31,6 +31,7 @@
 		<testcontainers.version>1.21.4</testcontainers.version>
 		<minio.version>9.0.4</minio.version>
 		<okhttp.version>5.5.1</okhttp.version>
+		<springdoc.version>3.3.0</springdoc.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -133,6 +134,12 @@
 			<artifactId>minio</artifactId>
 			<version>${testcontainers.version}</version>
 			<scope>test</scope>
+		</dependency>
+		<!-- Source: https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-webmvc-ui -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>${springdoc.version}</version>
 		</dependency>
 	</dependencies>
 

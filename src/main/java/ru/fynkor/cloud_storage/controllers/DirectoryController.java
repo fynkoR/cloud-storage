@@ -1,5 +1,9 @@
 package ru.fynkor.cloud_storage.controllers;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,6 +24,16 @@ public class DirectoryController {
         this.directoryService = directoryService;
     }
 
+    @Tag(name = "post_resource", description = "POST-методы управления файловой структорой")
+    @Operation(summary = "Создание пустой папки", description = "Ответ в случае успеха: 201 Created с JSON: path, name, type")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Создание пустой папки успешно"),
+            @ApiResponse(responseCode = "400", description = "Невалидный или отсутствующий путь к новой папке"),
+            @ApiResponse(responseCode = "401", description = "Пользователь не авторизован"),
+            @ApiResponse(responseCode = "404", description = "Родительская папка не существует"),
+            @ApiResponse(responseCode = "409", description = "Папка уже существует"),
+            @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
+    })
     @PostMapping()
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ResourceResponse> createDirectory(
@@ -31,6 +45,16 @@ public class DirectoryController {
                 .body(resourceResponse);
     }
 
+    @Tag(name = "get_resource", description = "GET-методы управления файловой структорой")
+    @Operation(summary = "Получение информации о содержимом папки",
+            description = "Ответ в случае успеха: 200 OK с JSON: path, name, size, type")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Получение информации успешно"),
+            @ApiResponse(responseCode = "400", description = "Невалидный или отсутствующий путь"),
+            @ApiResponse(responseCode = "401", description = "Пользователь не авторизован"),
+            @ApiResponse(responseCode = "404", description = "Папка не существует"),
+            @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
+    })
     @GetMapping()
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<ResourceResponse>> getInfo(

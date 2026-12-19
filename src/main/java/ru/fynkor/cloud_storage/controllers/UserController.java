@@ -1,5 +1,7 @@
 package ru.fynkor.cloud_storage.controllers;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,6 +23,9 @@ public class UserController {
         this.userService = userService;
     }
 
+    @Tag(name = "get_auth", description = "GET-методы для аутентификации")
+    @Operation(summary = "Текущий пользователь",
+            description = "Ответ в случае успеха: 200 OK с JSON: username")
     @GetMapping("/me")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<UserResponseDto> showInfoUser(){

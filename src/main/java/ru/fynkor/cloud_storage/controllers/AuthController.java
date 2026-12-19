@@ -1,5 +1,9 @@
 package ru.fynkor.cloud_storage.controllers;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -38,6 +42,14 @@ public class AuthController {
         this.securityContextLogoutHandler = securityContextLogoutHandler;
     }
 
+    @Tag(name = "post_auth", description = "POST-методы для аутентификации")
+    @Operation(summary = "Регистрация пользователя", description = "Ответ в случае успеха: 201 Created с JSON: username")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Регистрация успешная"),
+            @ApiResponse(responseCode = "400", description = "Ошибки валидации (пример - слишком короткий username)"),
+            @ApiResponse(responseCode = "409", description = "Username занят"),
+            @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
+    })
     @PostMapping("/sign-up")
     public ResponseEntity<UserResponseDto> registration(@Valid @RequestBody UserRequestDto userRequestDto) {
         String username = registrationService.registration(userRequestDto);
@@ -46,6 +58,14 @@ public class AuthController {
                 .body(new UserResponseDto(username));
     }
 
+    @Tag(name = "post_auth", description = "POST-методы для аутентификации")
+    @Operation(summary = "Авторизация пользователя", description = "Ответ в случае успеха: 200 OK с JSON: username")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Авторизация успешна"),
+            @ApiResponse(responseCode = "400", description = "Ошибки валидации (пример - слишком короткий username)"),
+            @ApiResponse(responseCode = "401", description = "Неверные данные (такого пользователя нет, или пароль неправильный)"),
+            @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
+    })
     @PostMapping("/sign-in")
     public ResponseEntity<UserResponseDto> authentication(@Valid @RequestBody UserRequestDto userRequestDto) {
         String username = authService.performAuthentication(userRequestDto);
@@ -54,6 +74,13 @@ public class AuthController {
                 .body(new UserResponseDto(username));
     }
 
+    @Tag(name = "post_auth", description = "POST-методы для аутентификации")
+    @Operation(summary = "Logout пользователя", description = "Ответ в случае успеха: 204 No Content")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Логаут успешный"),
+            @ApiResponse(responseCode = "401", description = "Запрос исполняется неавторизованным юзером"),
+            @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
+    })
     @PostMapping("/sign-out")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Void> logout(
