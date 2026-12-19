@@ -6,10 +6,7 @@ import ru.fynkor.cloud_storage.dto.DirectoryResponse;
 import ru.fynkor.cloud_storage.dto.FileResponse;
 import ru.fynkor.cloud_storage.dto.ResourceResponse;
 import ru.fynkor.cloud_storage.enums.ResourceType;
-import ru.fynkor.cloud_storage.exceptions.CreateDirectoryException;
-import ru.fynkor.cloud_storage.exceptions.FolderYetExistsException;
-import ru.fynkor.cloud_storage.exceptions.ParentFolderNotExistsException;
-import ru.fynkor.cloud_storage.exceptions.PathException;
+import ru.fynkor.cloud_storage.exceptions.*;
 import ru.fynkor.cloud_storage.utils.PathParser;
 import ru.fynkor.cloud_storage.utils.Validator;
 
@@ -59,6 +56,11 @@ public class DirectoryService {
 
     public List<ResourceResponse> getInfo(String path) {
         String trimPath = trimAndValidate(path);
+
+        if(!path.isEmpty() && !minioService.isResourceExists(trimPath)){
+            throw new ResourceNotFoundException(trimPath);
+        }
+
         List<String> listPaths = minioService.getPathsResourcesInDirectory(trimPath);
 
         if (listPaths.isEmpty()) {

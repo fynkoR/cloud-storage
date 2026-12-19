@@ -112,8 +112,6 @@ public class ResourceService {
         }
     }
 
-    // TODO : проверка имен , если имена сходятся , мол : TEST -> test - isResourceExists
-
     public ResourceResponse move(String from, String to) {
         String fromTrim = trimAndValidate(from);
         if (!minioService.isResourceExists(fromTrim)) {
