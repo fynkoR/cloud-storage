@@ -235,15 +235,7 @@ public class MinioService {
         if (fromUserPath.endsWith("/")) {
             List<String> listNestedResources = getNestedResources(fromUserPath);
 
-            if(listNestedResources.size() == 1){
-                copyObject(fromUserPath, toUserPath);
-                deleteResource(from);
-            }
-
             for (String resource : listNestedResources) {
-                if(resource.equals(fromUserPath)){
-                    continue;
-                }
                 String newPath = PathParser.getNewPathRelativeRenamed(fromUserPath, toUserPath, resource);
                 copyObject(resource, newPath);
             }
@@ -269,6 +261,7 @@ public class MinioService {
                 .source(sourceObject)
                 .build()
         );
+
     }
 
     @SneakyThrows

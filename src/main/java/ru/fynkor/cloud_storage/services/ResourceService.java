@@ -112,6 +112,8 @@ public class ResourceService {
         }
     }
 
+    // TODO : проверка имен , если имена сходятся , мол : TEST -> test - isResourceExists
+
     public ResourceResponse move(String from, String to) {
         String fromTrim = trimAndValidate(from);
         if (!minioService.isResourceExists(fromTrim)) {
@@ -196,7 +198,13 @@ public class ResourceService {
             throw new UploadException("File is empty. File name must have name");
         }
 
-        String trimPath = trimAndValidate(path);
+        String trimPath;
+        if(path == null || path.isBlank()){
+            trimPath = "";
+        }
+        else{
+            trimPath = trimAndValidate(path);
+        }
 
         if(files.size() == 1){
             MultipartFile file = files.get(0);
@@ -249,9 +257,6 @@ public class ResourceService {
     }
 
     private String trimAndValidate(String path) {
-        if(path.isEmpty()){
-            return "";
-        }
         if(path.startsWith("/")){
             path = path.substring(1);
         }
