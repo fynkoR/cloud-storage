@@ -262,8 +262,6 @@ public class AuthControllerTest extends CloudStorageApplicationTests {
                 .andExpect(status().is4xxClientError());
     }
 
-    // TODO: хз че тут делать , подумать
-
     @Test
     public void registryAndLoginAndLogout() throws Exception {
         UserRequestDto userRequestDto = new UserRequestDto(

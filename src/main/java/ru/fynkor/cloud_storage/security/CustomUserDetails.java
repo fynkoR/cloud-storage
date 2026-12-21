@@ -10,8 +10,6 @@ import ru.fynkor.cloud_storage.entities.User;
 import java.util.Collection;
 import java.util.List;
 
-// TODO: как будет ясно работа с ролями , дополнить getAuthorities() - мб добавить новое поле role in User
-
 @Getter
 public class CustomUserDetails implements UserDetails {
 
@@ -23,7 +21,7 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(); // roles
+        return List.of();
     }
 
     @Override
