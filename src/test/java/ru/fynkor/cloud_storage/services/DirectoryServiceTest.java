@@ -16,6 +16,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,8 @@ import org.testcontainers.containers.MinIOContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
+import ru.fynkor.cloud_storage.CloudStorageApplicationTests;
+import ru.fynkor.cloud_storage.MinioContainerTest;
 import ru.fynkor.cloud_storage.dto.ResourceResponse;
 import ru.fynkor.cloud_storage.entities.User;
 import ru.fynkor.cloud_storage.exceptions.*;
@@ -41,16 +44,8 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 @Testcontainers
 @SpringBootTest
 @Transactional
-public class DirectoryServiceTest {
-    @Container
-    private static final MinIOContainer minio = new MinIOContainer(DockerImageName.parse("pgsty/silo").asCompatibleSubstituteFor("minio/minio"));
-
-    @DynamicPropertySource
-    static void configureProperty(DynamicPropertyRegistry registry) {
-        registry.add("minio.url", minio::getS3URL);
-        registry.add("minio.accessKey", minio::getUserName);
-        registry.add("minio.secretKey", minio::getPassword);
-    }
+@ActiveProfiles("test")
+public class DirectoryServiceTest extends MinioContainerTest {
 
     @Autowired
     private DirectoryService directoryService;
