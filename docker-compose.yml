@@ -1,4 +1,30 @@
 services:
+  backend_cloud:
+    container_name: backend_cloud
+    image: fynkor/backend_cloud
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_NAME=${POSTGRES_DB}
+      - DB_URL=jdbc:postgresql://db:5432/${POSTGRES_DB}
+      - DB_USERNAME=${POSTGRES_USER}
+      - DB_PASSWORD=${POSTGRES_PASSWORD}
+      - MINIO_BUCKET=${MINIO_BUCKET}
+      - MINIO_URL=http://minio:9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - SPRING_DATA_REDIS_HOST=${REDIS_HOST}
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=6379
+    depends_on:
+      - db
+      - minio
+      - redis
+
   db:
     image: postgres:latest
     container_name: postgres_cloud
