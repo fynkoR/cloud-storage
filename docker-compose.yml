@@ -52,7 +52,7 @@ services:
     command: server /data --console-address ":9001"
 
   nginx:
-    image: frontend_cloud
+    image: fynkor/frontend_cloud
     container_name: frontend_cloud
     restart: always
     ports:
