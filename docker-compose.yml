@@ -38,7 +38,7 @@ services:
       - postgres_data:/var/lib/postgresql
 
   minio:
-    image: pgsty/silo:latest
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     container_name: minio_cloud
     restart: always
     environment:
