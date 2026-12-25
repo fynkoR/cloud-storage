@@ -52,7 +52,7 @@ public class MinioService {
 
         String userPathToDirectory = getPathForUser(pathToDirectory);
 
-        int lastIndexOfSlash = userPathToDirectory.lastIndexOf("/");
+        int lastIndexOfSlash = pathToDirectory.lastIndexOf("/");
 
         if (lastIndexOfSlash <= 0) {
             return true;

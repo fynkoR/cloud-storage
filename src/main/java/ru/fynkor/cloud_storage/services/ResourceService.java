@@ -5,12 +5,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import ru.fynkor.cloud_storage.dto.DirectoryResponse;
+import ru.fynkor.cloud_storage.dto.FileError;
 import ru.fynkor.cloud_storage.dto.FileResponse;
 import ru.fynkor.cloud_storage.dto.ResourceResponse;
 import ru.fynkor.cloud_storage.enums.ResourceType;
 import ru.fynkor.cloud_storage.exceptions.*;
 import ru.fynkor.cloud_storage.utils.PathParser;
 import ru.fynkor.cloud_storage.utils.Validator;
+
+import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
@@ -198,10 +201,13 @@ public class ResourceService {
             trimPath = trimAndValidate(path);
         }
 
+        List<FileError> errors = new ArrayList<>();
+
         if(files.size() == 1){
             MultipartFile file = files.get(0);
 
-            performSaveFile(trimPath, file);
+            performSave(trimPath, file, errors);
+            throwIfErrors(errors);
 
             return new FileResponse(
                     trimPath.isEmpty() ? "/" : trimPath,
@@ -211,8 +217,10 @@ public class ResourceService {
             );
         }
         for(MultipartFile file : files){
-            performSaveFile(trimPath, file);
+            performSave(trimPath, file, errors);
         }
+
+        throwIfErrors(errors);
 
         String nameNewDirectory = PathParser.getNameDirectory(files.get(0).getOriginalFilename());
 
@@ -223,7 +231,7 @@ public class ResourceService {
         );
     }
 
-    private void performSaveFile(String trimPath, MultipartFile file) {
+    private void validateFile(String trimPath, MultipartFile file) {
         if(file.getOriginalFilename() == null || file.getOriginalFilename().isBlank()){
             throw new PathException("Filename is empty");
         }
@@ -240,8 +248,32 @@ public class ResourceService {
         if(minioService.isResourceExists(pathWithFilename)){
             throw new FileYetExistsException("File yet exists: " + file.getOriginalFilename());
         }
+    }
 
-        minioService.saveFile(file, trimPath);
+    private void performSave(String trimPath, MultipartFile file, List<FileError> errors){
+        try{
+            validateFile(trimPath, file);
+            minioService.saveFile(file, trimPath);
+        }catch (PathException e){
+            errors.add(new FileError(file.getOriginalFilename(), e.getMessage()));
+        }
+    }
+
+    private void throwIfErrors(List<FileError> errors){
+        if(!errors.isEmpty()){
+            StringBuilder stringBuilder = new StringBuilder();
+
+            for(FileError file : errors){
+                if(!stringBuilder.isEmpty()){
+                    stringBuilder.append("; ");
+                }
+                stringBuilder
+                        .append("filename: ").append(file.filename())
+                        .append(", error: ").append(file.error());
+            }
+
+            throw new UploadException("Upload failed: " + stringBuilder);
+        }
     }
 
     private String trimAndValidate(String path) {

@@ -107,7 +107,7 @@ public class DirectoryServiceTest extends MinioContainerTest {
     public void createDirectoryResultInBucket() {
         ResourceResponse resourceResponse = createDirectory("", "folder");
 
-        assertThat(minioService.isResourceExists(resourceResponse.path() + resourceResponse.name() + "/")).isTrue();
+        assertThat(minioService.isResourceExists(resourceResponse.name() + "/")).isTrue();
     }
 
     @Test

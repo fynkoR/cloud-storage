@@ -126,14 +126,29 @@ public class ResourceServiceTest extends MinioContainerTest {
     public void uploadFileWithNotValidFilename() {
         assertThatThrownBy(
                 () -> createFile("", "fil?.txt", "Hello world !")
-        ).isInstanceOf(PathException.class);
+        ).isInstanceOf(UploadException.class);
     }
 
     @Test
-    public void uploadFileWithNoContent(){
+    public void uploadFilesWithErrorsValidation(){
+        MultipartFile fileCorrect = createMockMultipartFile(
+                "file.txt",
+                "Hello, world!"
+        );
+
+        MultipartFile fileWithNoValidFilename = createMockMultipartFile(
+                "fil?.txt",
+                "Hello, world!"
+        );
+
+        List<MultipartFile> files = List.of(fileCorrect, fileWithNoValidFilename);
+        String path = "";
+
         assertThatThrownBy(
-                () -> createFile("", "fil?.txt", "")
-        ).isInstanceOf(PathException.class);
+                () -> resourceService.upload(path, files)
+        ).isInstanceOf(UploadException.class);
+        assertThat(minioService.isResourceExists(path + fileCorrect.getOriginalFilename())).isTrue();
+        assertThat(minioService.isResourceExists(path + fileWithNoValidFilename.getOriginalFilename())).isFalse();
     }
 
     @Test
