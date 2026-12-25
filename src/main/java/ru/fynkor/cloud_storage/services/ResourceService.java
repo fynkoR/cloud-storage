@@ -189,9 +189,6 @@ public class ResourceService {
         } catch (Exception e) {
             throw new UploadException("File upload failed: " + e.getMessage());
         }
-        if (files.isEmpty()) {
-            throw new UploadException("File is empty. File name must have name");
-        }
 
         String trimPath;
         if(path == null || path.isBlank()){
@@ -236,10 +233,6 @@ public class ResourceService {
         String errors = Validator.validateFilename(filename);
         if(!errors.isBlank()){
             throw new PathException(errors);
-        }
-
-        if(file.isEmpty()){
-            throw new UploadException("File is empty. File name must have name");
         }
 
         String pathWithFilename = trimPath + filename;
