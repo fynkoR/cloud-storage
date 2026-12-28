@@ -193,13 +193,7 @@ public class ResourceService {
             throw new UploadException("File upload failed: " + e.getMessage());
         }
 
-        String trimPath;
-        if(path == null || path.isBlank()){
-            trimPath = "";
-        }
-        else{
-            trimPath = trimAndValidate(path);
-        }
+        String trimPath = trimAndValidate(path);
 
         List<FileError> errors = new ArrayList<>();
 
@@ -231,7 +225,7 @@ public class ResourceService {
         );
     }
 
-    private void validateFile(String trimPath, MultipartFile file) {
+    private void validateFile(MultipartFile file) {
         if(file.getOriginalFilename() == null || file.getOriginalFilename().isBlank()){
             throw new PathException("Filename is empty");
         }
@@ -242,17 +236,17 @@ public class ResourceService {
         if(!errors.isBlank()){
             throw new PathException(errors);
         }
-
-        String pathWithFilename = trimPath + filename;
-
-        if(minioService.isResourceExists(pathWithFilename)){
-            throw new FileYetExistsException("File yet exists: " + file.getOriginalFilename());
-        }
     }
 
     private void performSave(String trimPath, MultipartFile file, List<FileError> errors){
         try{
-            validateFile(trimPath, file);
+            validateFile(file);
+
+            String pathWithFilename = trimPath + file.getOriginalFilename().trim();
+            if(minioService.isResourceExists(pathWithFilename)){
+                throw new FileYetExistsException(file.getOriginalFilename());
+            }
+
             minioService.saveFile(file, trimPath);
         }catch (PathException e){
             errors.add(new FileError(file.getOriginalFilename(), e.getMessage()));
@@ -277,9 +271,18 @@ public class ResourceService {
     }
 
     private String trimAndValidate(String path) {
-        if(path.startsWith("/")){
-            path = path.substring(1);
+        if(path == null){
+            return "";
         }
+
+        String result = path.trim();
+        if(result.startsWith("/")){
+            result = result.substring(1);
+        }
+        if(result.isEmpty()){
+            return "";
+        }
+
         String errors = Validator.validatePath(path);
         if (!errors.isEmpty()) {
             throw new PathException(errors);
