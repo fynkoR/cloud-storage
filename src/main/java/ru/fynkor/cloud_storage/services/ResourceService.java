@@ -187,12 +187,6 @@ public class ResourceService {
     }
 
     public ResourceResponse upload(String path, List<MultipartFile> files) {
-        try {
-            minioService.createBucket();
-        } catch (Exception e) {
-            throw new UploadException("File upload failed: " + e.getMessage());
-        }
-
         String trimPath = trimAndValidate(path);
 
         List<FileError> errors = new ArrayList<>();

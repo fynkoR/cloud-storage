@@ -6,6 +6,8 @@ import io.minio.errors.ErrorResponseException;
 import io.minio.errors.MinioException;
 import io.minio.messages.Item;
 import lombok.SneakyThrows;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -33,6 +35,7 @@ public class MinioService {
         this.userService = userService;
     }
 
+    @EventListener(ApplicationReadyEvent.class)
     @SneakyThrows
     public void createBucket() {
         boolean found = minioClient.bucketExists(BucketExistsArgs.builder()

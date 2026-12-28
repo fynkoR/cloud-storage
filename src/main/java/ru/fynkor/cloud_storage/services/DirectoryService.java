@@ -26,12 +26,6 @@ public class DirectoryService {
     }
 
     public ResourceResponse create(String path) {
-        try {
-            minioService.createBucket();
-        } catch (Exception e) {
-            throw new CreateDirectoryException("Create directory failed: " + e.getMessage());
-        }
-
         String trimPath = trimAndValidate(path);
 
         String pathToDirectory = PathParser.getPathToResource(trimPath);
