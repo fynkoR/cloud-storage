@@ -19,6 +19,9 @@ public class RegistrationService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    // TODO: разобравшись с аутентификации или регистрации - необходимо, создавать user-id-files/ .
+    //  При регистрации должна создаваться сессия и куки, только после этого я смогу обратиться к MinioService
+
     @Transactional
     public String registration(UserRequestDto userRequestDto){
         String username = userRequestDto.username();
