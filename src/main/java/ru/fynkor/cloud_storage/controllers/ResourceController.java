@@ -38,14 +38,14 @@ public class ResourceController {
             @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
     })
     @PostMapping()
-    public ResponseEntity<ResourceResponse> upload(
+    public ResponseEntity<List<ResourceResponse>> upload(
             @RequestParam(defaultValue = "") String path,
             @RequestParam("object") List<MultipartFile> files
     ) {
-        ResourceResponse resourceResponse = resourceService.upload(path, files);
+        List<ResourceResponse> resourceResponseList = resourceService.upload(path, files);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(resourceResponse);
+                .body(resourceResponseList);
     }
 
     @Tag(name = "get_resource", description = "GET-методы управления файловой структорой")

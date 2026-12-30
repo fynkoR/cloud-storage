@@ -14,7 +14,6 @@ import ru.fynkor.cloud_storage.services.UserService;
 
 @RestController
 @RequestMapping("/api/user")
-@EnableMethodSecurity
 public class UserController {
 
     private final UserService userService;

@@ -94,7 +94,7 @@ public class DirectoryServiceTest extends MinioContainerTest {
         );
     }
 
-    private ResourceResponse createFile(String path, String filename, String content) {
+    private List<ResourceResponse> createFile(String path, String filename, String content) {
         MultipartFile file = createMockMultipartFile(filename, content);
 
         List<MultipartFile> multipartFileList = new ArrayList<>();
