@@ -1,5 +1,6 @@
 package ru.fynkor.cloud_storage.services;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,13 +27,14 @@ public class RegistrationService {
     public String registration(UserRequestDto userRequestDto){
         String username = userRequestDto.username();
 
-        if(userRepository.existsUserByUsername(username)){
-            throw new UserYetExistsException(username);
-        }
-
         String encodedPassword = passwordEncoder.encode(userRequestDto.password());
         User user = new User(username, encodedPassword);
-        userRepository.save(user);
+
+        try{
+            userRepository.saveAndFlush(user);
+        }catch (DataIntegrityViolationException e){
+            throw new UserYetExistsException(username);
+        }
 
         return username;
     }
