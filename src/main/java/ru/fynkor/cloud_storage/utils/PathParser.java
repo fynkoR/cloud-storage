@@ -2,6 +2,7 @@ package ru.fynkor.cloud_storage.utils;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -71,5 +72,20 @@ public final class PathParser {
         }
 
         return results.stream().toList();
+    }
+
+    public static List<String> getParentDirectories(String path) {
+        List<String> parts = List.of(path.split("/"));
+        parts = parts.subList(0, parts.size() - 1);
+
+        List<String> results = new ArrayList<>();
+        for (int i = 0; i < parts.size(); i++) {
+            if (!results.isEmpty()) {
+                results.add(results.get(i - 1) + "/" + parts.get(i));
+            } else {
+                results.add(parts.get(i));
+            }
+        }
+        return results;
     }
 }

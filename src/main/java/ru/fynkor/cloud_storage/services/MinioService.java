@@ -85,6 +85,15 @@ public class MinioService {
 
     @SneakyThrows
     public void saveFile(MultipartFile file, String path) {
+        String filename = file.getOriginalFilename();
+
+        if (filename.contains("/")) {
+            List<String> directories = PathParser.getParentDirectories(filename);
+            for (String directory : directories) {
+                saveDirectory(path + directory + "/");
+            }
+        }
+
         String userPath = getPathForUser(path);
         String userPathWithFileName = userPath + file.getOriginalFilename();
         minioClient.putObject(PutObjectArgs
@@ -281,7 +290,7 @@ public class MinioService {
 
         List<String> paths = new ArrayList<>();
 
-        for(Result<Item> item : results){
+        for (Result<Item> item : results) {
             String path = PathParser.getPathWithoutPrefixUser(item.get().objectName());
             paths.add(path);
         }
@@ -296,7 +305,7 @@ public class MinioService {
         List<String> pathsResourcesInDirectory = new ArrayList<>();
 
         for (String resourcePath : nestedResources) {
-            if(resourcePath.equals(userPath)){
+            if (resourcePath.equals(userPath)) {
                 continue;
             }
             String pathWithoutPrefixUser = PathParser.getPathWithoutPrefixUser(resourcePath);
@@ -317,7 +326,7 @@ public class MinioService {
 
         List<String> paths = new ArrayList<>();
 
-        for(Result<Item> result : results){
+        for (Result<Item> result : results) {
             String objectName = result.get().objectName();
             paths.add(objectName);
         }

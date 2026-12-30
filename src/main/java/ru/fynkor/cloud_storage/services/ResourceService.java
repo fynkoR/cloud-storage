@@ -191,8 +191,6 @@ public class ResourceService {
     public List<ResourceResponse> upload(String path, List<MultipartFile> files) {
         String trimPath = trimAndValidateFolderPath(path);
 
-        System.out.println("Путь до папки: " + trimPath);
-
         if(!minioService.isResourceExists(trimPath)){
             throw new ResourceNotFoundException(trimPath);
         }
@@ -287,7 +285,7 @@ public class ResourceService {
             throw new PathException(errors);
         }
 
-        return path.trim();
+        return result;
     }
 
     private String trimAndValidateFolderPath(String path){
