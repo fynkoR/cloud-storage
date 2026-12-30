@@ -16,7 +16,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/directory")
-@EnableMethodSecurity
 public class DirectoryController {
     private final DirectoryService directoryService;
 
@@ -35,7 +34,6 @@ public class DirectoryController {
             @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
     })
     @PostMapping()
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ResourceResponse> createDirectory(
             @RequestParam String path
     ){
@@ -56,7 +54,6 @@ public class DirectoryController {
             @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
     })
     @GetMapping()
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<ResourceResponse>> getInfo(
             @RequestParam String path
     ){

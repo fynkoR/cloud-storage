@@ -27,7 +27,6 @@ public class UserController {
     @Operation(summary = "Текущий пользователь",
             description = "Ответ в случае успеха: 200 OK с JSON: username")
     @GetMapping("/me")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<UserResponseDto> showInfoUser(){
         String username = userService.getUsernameByAuthentication();
         return ResponseEntity

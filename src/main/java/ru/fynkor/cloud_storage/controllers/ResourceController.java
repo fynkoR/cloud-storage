@@ -21,7 +21,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/resource")
-@EnableMethodSecurity
 public class ResourceController {
     private final ResourceService resourceService;
 
@@ -39,7 +38,6 @@ public class ResourceController {
             @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
     })
     @PostMapping()
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ResourceResponse> upload(
             @RequestParam(defaultValue = "") String path,
             @RequestParam("object") List<MultipartFile> files
@@ -60,7 +58,6 @@ public class ResourceController {
             @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
     })
     @GetMapping
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ResourceResponse> getInfo(
             @RequestParam(defaultValue = "") String path
     ) {
@@ -80,7 +77,6 @@ public class ResourceController {
             @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
     })
     @DeleteMapping
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Void> delete(
             @RequestParam String path
     ) {
@@ -102,7 +98,6 @@ public class ResourceController {
             @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
     })
     @GetMapping("/download")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<StreamingResponseBody> download(
             @RequestParam String path
     ) {
@@ -133,7 +128,6 @@ public class ResourceController {
             @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
     })
     @PostMapping("/move")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ResourceResponse> move(
             @RequestParam String from,
             @RequestParam String to
@@ -155,7 +149,6 @@ public class ResourceController {
             @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
     })
     @GetMapping("/search")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<ResourceResponse>> search(
             @RequestParam String query
     ){

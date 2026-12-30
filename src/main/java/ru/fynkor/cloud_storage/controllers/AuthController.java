@@ -29,7 +29,6 @@ import ru.fynkor.cloud_storage.services.RegistrationService;
 
 @RestController
 @RequestMapping("/api/auth")
-@EnableMethodSecurity
 public class AuthController {
 
     private final RegistrationService registrationService;
@@ -83,7 +82,6 @@ public class AuthController {
             @ApiResponse(responseCode = "500", description = "Неизвестная ошибка")
     })
     @PostMapping("/sign-out")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Void> logout(
             HttpServletRequest request,
             HttpServletResponse response,
