@@ -53,6 +53,7 @@ public class AuthController {
     @PostMapping("/sign-up")
     public ResponseEntity<UserResponseDto> registration(@Valid @RequestBody UserRequestDto userRequestDto) {
         String username = registrationService.registration(userRequestDto);
+        authService.performAuthentication(userRequestDto);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(new UserResponseDto(username));
